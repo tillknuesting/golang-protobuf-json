@@ -30,20 +30,22 @@ type scenario struct {
 	byCodec    map[string]row
 }
 
-var codecOrder = []string{"stdjson", "jsonv2", "goccy", "sonic", "segmentio", "easyjson", "protobuf", "protobuf-arena", "vtprotobuf", "protojson"}
+var codecOrder = []string{"stdjson", "jsonv2", "goccy", "sonic", "segmentio", "easyjson", "protobuf", "protobuf-arena", "vtprotobuf", "protobuf-fast", "protojson"}
 
 var colors = map[string]string{
 	"stdjson": "#4e79a7", "jsonv2": "#76b7b2", "goccy": "#2f6fd0",
 	"sonic": "#7b7fd4", "segmentio": "#9bb7d9", "easyjson": "#5aa9e6",
-	"protobuf": "#e07b39", "vtprotobuf": "#3d9970", "protojson": "#b0a6a0",
-	"protobuf-arena": "#b23a8f",
+	"protobuf": "#e07b39", "vtprotobuf": "#3d9970", "protobuf-fast": "#0d9488",
+	"protojson": "#b0a6a0", "protobuf-arena": "#b23a8f",
 }
 
-// displayName makes the experimental entries unmissable in every chart.
+// displayName makes the experimental/fork entries unmissable in every chart.
 func displayName(codec string) string {
 	switch codec {
 	case "protobuf-arena":
 		return "protobuf EXPERIMENTAL"
+	case "protobuf-fast":
+		return "protobuf-fast (no codegen)"
 	}
 	return codec
 }
@@ -242,17 +244,17 @@ func chartRoundTrip(sc []*scenario, machine, path string) error {
 			by := top + float64(i)*(barH+gap)
 			// left label runs off the panel edge into the margin
 			fill := "#374151"
-			if strings.Contains(r.codec, "arena") {
+			if strings.Contains(r.codec, "arena") || r.codec == "protobuf-fast" {
 				fill = colors[r.codec]
 			}
-			s.text(left-10, by+barH/2+4, displayName(r.codec), "end", 11.5, fill, i == 0 || strings.Contains(r.codec, "arena"))
+			s.text(left-10, by+barH/2+4, displayName(r.codec), "end", 11.5, fill, i == 0 || strings.Contains(r.codec, "arena") || r.codec == "protobuf-fast")
 			bw := math.Max(logX(r.rt, lo, hi, left, right)-left, 3)
 			s.rect(left, by, bw, barH, colors[r.codec], 3)
 			s.text(left+bw+7, by+barH/2+4, humanNs(r.rt), "start", 11, "#374151", i == 0)
 		}
 		y += panelH
 	}
-	footer(s, W, float64(H), "Blue = JSON · orange/green = Protobuf · magenta = arena experiment (scaled by its heap control, results/arena.txt) · grey = protojson.", machine)
+	footer(s, W, float64(H), "Blue = JSON · orange = official protobuf · green = vtprotobuf (codegen) · teal = protobuf-fast (zero-codegen fork) · magenta = arena · grey = protojson.", machine)
 	return s.done(path)
 }
 
@@ -366,16 +368,16 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 	}
 	for i, c := range codecOrder {
 		y := top + float64(i)*cellH
-		s.rect(left-156, y+cellH/2-6, 12, 12, colors[c], 2)
-		label := map[string]string{"protobuf-arena": "ARENA (EXP.)"}[c]
+		s.rect(left-184, y+cellH/2-6, 12, 12, colors[c], 2)
+		label := map[string]string{"protobuf-arena": "ARENA (EXP.)", "protobuf-fast": "protobuf-fast (fork)"}[c]
 		if label == "" {
 			label = c
 		}
 		labFill := "#111827"
-		if strings.Contains(c, "arena") {
+		if strings.Contains(c, "arena") || c == "protobuf-fast" {
 			labFill = colors[c]
 		}
-		s.text(left-138, y+cellH/2+4, label, "start", 12, labFill, c == "vtprotobuf" || strings.Contains(c, "arena"))
+		s.text(left-166, y+cellH/2+4, label, "start", 12, labFill, c == "vtprotobuf" || c == "protobuf-fast" || strings.Contains(c, "arena"))
 		for j, scen := range sc {
 			x := stdjsonRT[scen.name] / scen.byCodec[c].rt
 			cx := left + float64(j)*cellW
@@ -399,7 +401,7 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 		l := fmt.Sprintf("%g×", x)
 		s.text(x0+25, sy+26, l, "middle", 9.5, "#6b7280", false)
 	}
-	footer(s, W, float64(H), "Official protobuf only runs away on numeric Telemetry; vtprotobuf is fast everywhere; protojson is slower than stdlib JSON.", machine)
+	footer(s, W, float64(H), "Official protobuf only runs away on numeric Telemetry; protobuf-fast (zero-codegen fork) beats vtprotobuf on 4/5 scenarios (4.5×–18× vs stdlib JSON).", machine)
 	return s.done(path)
 }
 
@@ -413,7 +415,7 @@ func chartMemory(sc []*scenario, machine, path string) error {
 	H := int(84 + float64(len(sc))*panelH + 34)
 	s := newSVG(W, H, "Marshal allocations per call")
 	header(s, W, "Memory — heap allocations per marshal call (log scale, lower is better)",
-		"goccy and vtprotobuf hold 2 allocs/op at every size; reflection-based protobuf allocates per nested message")
+		"goccy, vtprotobuf, and protobuf-fast hold 2 allocs/op at every size; stock reflection protobuf allocates per nested message/map")
 	y := 74.0
 	for _, scen := range sc {
 		var vals []float64
@@ -439,10 +441,10 @@ func chartMemory(sc []*scenario, machine, path string) error {
 			r := scen.byCodec[c]
 			by := top + float64(i)*(barH+gap)
 			fill := "#374151"
-			if strings.Contains(c, "arena") {
+			if strings.Contains(c, "arena") || c == "protobuf-fast" {
 				fill = colors[c]
 			}
-			s.text(left-10, by+barH/2+4, displayName(c), "end", 11.5, fill, strings.Contains(c, "arena"))
+			s.text(left-10, by+barH/2+4, displayName(c), "end", 11.5, fill, strings.Contains(c, "arena") || c == "protobuf-fast")
 			bw := math.Max(logX(math.Max(r.mAllocs, 1), lo, hi, left, right)-left, 3)
 			s.rect(left, by, bw, barH, colors[c], 3)
 			s.text(left+bw+7, by+barH/2+4, fmt.Sprintf("%.0f allocs · %s", r.mAllocs, humanBytes(r.mB)), "start", 10.5, "#374151", false)
@@ -569,6 +571,152 @@ func chartArena(sc []*scenario, machine, path string, arena map[string]benchVal)
 	return s.done(path)
 }
 
+// mergeFast appends a protobuf-fast row to every scenario from results/protobuf-fast.txt
+// (benchmarked on the same machine & Go version with tillknuesting/protobuf-go).
+func mergeFast(sc []*scenario, fast map[string]benchVal) {
+	if fast == nil {
+		return
+	}
+	for _, scen := range sc {
+		pb := scen.byCodec["protobuf"]
+		ma := fast["Marshal/"+scen.name+"/protobuf"]
+		un := fast["Unmarshal/"+scen.name+"/protobuf"]
+		rt := fast["RoundTrip/"+scen.name+"/protobuf"]
+		if rt.ns == 0 {
+			continue
+		}
+		r := row{
+			codec: "protobuf-fast", format: "protobuf", wire: pb.wire, gz: pb.gz,
+			mNs: ma.ns, mB: ma.B, mAllocs: ma.allocs,
+			uNs: un.ns, uB: un.B, uAllocs: un.allocs, rt: rt.ns,
+		}
+		scen.rows = append(scen.rows, r)
+		scen.byCodec["protobuf-fast"] = r
+	}
+}
+
+// chartUnmarshalAllocs: horizontal bars of unmarshal allocs/op (log scale) showing
+// how string-slab / upfront wire-clone decoding breaks the ~5,870 alloc floor.
+func chartUnmarshalAllocs(sc []*scenario, machine, path string) error {
+	const W = 1100
+	const left, right = 252.0, 960.0
+	barH, gap := 15.0, 4.0
+	panelH := 34.0 + float64(len(codecOrder))*(barH+gap) + 24.0
+	H := int(84 + float64(len(sc))*panelH + 34)
+	s := newSVG(W, H, "Unmarshal heap allocations per call")
+	header(s, W, "Memory — heap allocations per unmarshal call (log scale, lower is better)",
+		"protobuf-fast coalesces string allocations (wire clone <=4 KiB, 1 KiB noscan slabs >4 KiB) to cut decode allocs 5×–20× vs official protobuf")
+	y := 74.0
+	for _, scen := range sc {
+		var vals []float64
+		for _, c := range codecOrder {
+			if r, ok := scen.byCodec[c]; ok {
+				vals = append(vals, math.Max(r.uAllocs, 1))
+			}
+		}
+		lo, hi := 0.0, math.Ceil(math.Log10(maxFloat(vals)))
+		if hi < 1 {
+			hi = 1
+		}
+		s.text(left, y+16, scen.name, "start", 14, "#111827", true)
+		s.text(left+150, y+16, "— "+scen.desc, "start", 11, "#6b7280", false)
+		top := y + 26
+		bottom := top + float64(len(codecOrder))*(barH+gap) - gap
+		for d := lo; d <= hi; d++ {
+			gx := logX(math.Pow(10, d), lo, hi, left, right)
+			s.line(gx, top, gx, bottom, "#e5e7eb", 1, false)
+			s.text(gx, bottom+16, fmt.Sprintf("%.0f", math.Pow(10, d)), "middle", 10, "#9ca3af", false)
+		}
+		for i, c := range codecOrder {
+			r := scen.byCodec[c]
+			by := top + float64(i)*(barH+gap)
+			fill := "#374151"
+			if strings.Contains(c, "arena") || c == "protobuf-fast" {
+				fill = colors[c]
+			}
+			s.text(left-10, by+barH/2+4, displayName(c), "end", 11.5, fill, strings.Contains(c, "arena") || c == "protobuf-fast")
+			bw := math.Max(logX(math.Max(r.uAllocs, 1), lo, hi, left, right)-left, 3)
+			s.rect(left, by, bw, barH, colors[c], 3)
+			s.text(left+bw+7, by+barH/2+4, fmt.Sprintf("%.0f allocs · %s", r.uAllocs, humanBytes(r.uB)), "start", 10.5, "#374151", c == "protobuf-fast")
+		}
+		y += panelH
+	}
+	footer(s, W, float64(H), "Unmarshal only. LargeBatch: protobuf 11,873 -> vtprotobuf 5,873 -> protobuf-fast 1,087 allocs (-91%). Raw data: results/protobuf-fast.txt.", machine)
+	return s.done(path)
+}
+
+// chartProtobufFast: head-to-head comparison of official protobuf v1.36.12 vs
+// vtprotobuf (codegen) vs protobuf-fast (zero-codegen table-driven VM).
+func chartProtobufFast(sc []*scenario, machine, path string) error {
+	if _, ok := sc[0].byCodec["protobuf-fast"]; !ok {
+		return nil
+	}
+	const W = 1100
+	const left, right = 235.0, 910.0
+	barH, gap := 19.0, 5.0
+	variants := []struct {
+		codec, label, color string
+	}{
+		{"protobuf", "official v1.36.12", "#e07b39"},
+		{"vtprotobuf", "vtprotobuf (codegen)", "#3d9970"},
+		{"protobuf-fast", "protobuf-fast (no codegen)", "#0d9488"},
+	}
+	panelH := 34.0 + float64(len(variants))*(barH+gap) + 28.0
+	H := int(94 + float64(len(sc))*panelH + 36)
+	s := newSVG(W, H, "Official protobuf vs vtprotobuf codegen vs protobuf-fast zero-codegen fork")
+	header(s, W, "Can a zero-codegen table-driven runtime beat codegen? (Round-trip, lower is better)",
+		"tillknuesting/protobuf-go (32-byte opcode VM + backward marshal + SWAR UTF-8) vs official v1.36.12 and vtprotobuf codegen")
+	lx := 28.0
+	for _, v := range variants {
+		s.rect(lx, 68, 12, 12, v.color, 2)
+		s.text(lx+17, 79, v.label, "start", 11.5, "#374151", v.codec == "protobuf-fast")
+		lx += 17 + float64(len(v.label))*6.8 + 26
+	}
+	y := 96.0
+	for _, scen := range sc {
+		maxRT := 0.0
+		for _, v := range variants {
+			if r := scen.byCodec[v.codec]; r.rt > maxRT {
+				maxRT = r.rt
+			}
+		}
+		pb := scen.byCodec["protobuf"]
+		vt := scen.byCodec["vtprotobuf"]
+		pf := scen.byCodec["protobuf-fast"]
+		s.text(left, y+16, scen.name, "start", 14, "#111827", true)
+		s.text(left+150, y+16, fmt.Sprintf("— %.1f× faster than official · unmarshal allocs: %.0f → %.0f → %.0f",
+			pb.rt/pf.rt, pb.uAllocs, vt.uAllocs, pf.uAllocs), "start", 11, "#6b7280", false)
+		top := y + 26
+		bottom := top + float64(len(variants))*(barH+gap) - gap
+		for _, frac := range []float64{0, 0.25, 0.5, 0.75, 1.0} {
+			gx := left + frac*(right-left)
+			s.line(gx, top, gx, bottom, "#e5e7eb", 1, frac > 0)
+			if frac > 0 {
+				s.text(gx, bottom+15, humanNs(maxRT*frac), "middle", 9.5, "#9ca3af", false)
+			}
+		}
+		for i, v := range variants {
+			r := scen.byCodec[v.codec]
+			by := top + float64(i)*(barH+gap)
+			s.text(left-10, by+barH/2+4, v.label, "end", 11.5, v.color, v.codec == "protobuf-fast")
+			bw := math.Max((r.rt/maxRT)*(right-left), 4)
+			s.rect(left, by, bw, barH, v.color, 3)
+			note := fmt.Sprintf("%s  (%.0f decode allocs)", humanNs(r.rt), r.uAllocs)
+			if v.codec == "protobuf-fast" {
+				if pf.rt < vt.rt {
+					note = fmt.Sprintf("%s · %.0f%% faster than vtprotobuf (%.0f allocs)", humanNs(r.rt), (vt.rt-pf.rt)/pf.rt*100, r.uAllocs)
+				} else {
+					note = fmt.Sprintf("%s · ~tied w/ vtprotobuf, %.0f× fewer allocs", humanNs(r.rt), vt.uAllocs/pf.uAllocs)
+				}
+			}
+			s.text(left+bw+8, by+barH/2+4, note, "start", 10.5, "#111827", v.codec == "protobuf-fast")
+		}
+		y += panelH
+	}
+	footer(s, W, float64(H), "protobuf-fast preserves 100% Proto3 UTF-8 validation & Reset() (vtprotobuf skips both) with 0 generated per-message code. Raw data: results/protobuf-fast.txt.", machine)
+	return s.done(path)
+}
+
 func maxFloat(vals []float64) float64 {
 	m := 0.0
 	for _, v := range vals {
@@ -583,11 +731,14 @@ func main() {
 	in := flag.String("in", "RESULTS.md", "input results markdown (from cmd/report)")
 	outDir := flag.String("out", "charts", "output directory for SVGs")
 	arenaPath := flag.String("arena", "results/arena.txt", "arena benchmark output (optional)")
+	fastPath := flag.String("fast", "results/protobuf-fast.txt", "zero-codegen protobuf fork benchmark output (optional)")
 	flag.Parse()
 
 	sc, machine, err := parseResults(*in)
 	arenaData := parseArena(*arenaPath)
 	mergeArena(sc, arenaData)
+	fastData := parseArena(*fastPath)
+	mergeFast(sc, fastData)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -604,6 +755,8 @@ func main() {
 		{"wire-size.svg", chartWireSize},
 		{"speedup.svg", chartSpeedup},
 		{"memory-allocs.svg", chartMemory},
+		{"unmarshal-allocs.svg", chartUnmarshalAllocs},
+		{"protobuf-fast.svg", chartProtobufFast},
 		{"arena.svg", func(sc []*scenario, m, p string) error { return chartArena(sc, m, p, arenaData) }},
 	}
 	for _, j := range jobs {
