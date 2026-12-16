@@ -387,6 +387,8 @@ Profiling official `v1.36.12` showed the latter — including a 2019 `// TODO` i
 
 The **`protobuf-fast`** series in the charts above measures [`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) (raw output: [results/protobuf-fast.txt](results/protobuf-fast.txt), tested on the exact same Raspberry Pi 4 and Go 1.27.4) with **zero per-message codegen**, **100% Proto3 UTF-8 validation**, and **100% `Reset()` compliance**:
 
+![Go Protobuf Showdown: Official vs vtprotobuf vs protobuf-fast + L1i/L2 Cache Thrashing](charts/protobuf-showdown.svg?v=5)
+
 ![Official protobuf vs vtprotobuf vs protobuf-fast](charts/protobuf-fast.svg?v=5)
 
 - **Beats `vtprotobuf` codegen on 4 of 5 round-trips** (`MediumOrder` 11.6 vs 12.4 µs, `LargeBatch` 1.52 vs 1.94 ms [**27% faster**], `Telemetry` 183 vs 262 µs [**43% faster**], `LogEntry` 18.5 vs 25.4 µs [**37% faster**]) and ties within 6% on `SmallEvent` while cutting decode allocations **3×–8.6× vs `vtprotobuf`** (**5×–20× vs official `v1.36.12`**).
