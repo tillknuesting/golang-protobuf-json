@@ -4,7 +4,7 @@
 <text x="28.0" y="34.0" text-anchor="start" font-size="21" fill="#111827" font-weight="bold">Memory — heap allocations per marshal call (log scale, lower is better)</text>
 <text x="28.0" y="56.0" text-anchor="start" font-size="12" fill="#6b7280" font-weight="normal">goccy, vtprotobuf, and protobuf-fast hold 2 allocs/op at every size; stock reflection protobuf allocates per nested message/map</text>
 <text x="252.0" y="90.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">SmallEvent</text>
-<text x="402.0" y="90.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">garbage/round-trip: stdjson 873 B · protobuf 1.17 KB · vtprotobuf 784 B</text>
+<text x="402.0" y="90.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">garbage/round-trip: stdjson 872 B · protobuf 1.17 KB · vtprotobuf 784 B</text>
 <line x1="252.0" y1="100.0" x2="252.0" y2="305.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <text x="252.0" y="321.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">1</text>
 <line x1="611.0" y1="100.0" x2="611.0" y2="305.0" stroke="#e5e7eb" stroke-width="1.0"/>
@@ -22,7 +22,7 @@
 <text x="367.1" y="149.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 312 B</text>
 <text x="242.0" y="168.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">sonic</text>
 <rect x="252.0" y="157.0" width="216.1" height="15.0" fill="#7b7fd4" rx="3.0"/>
-<text x="475.1" y="168.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">4 allocs · 426 B</text>
+<text x="475.1" y="168.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">4 allocs · 435 B</text>
 <text x="242.0" y="187.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">segmentio</text>
 <rect x="252.0" y="176.0" width="250.9" height="15.0" fill="#9bb7d9" rx="3.0"/>
 <text x="509.9" y="187.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">5 allocs · 360 B</text>
@@ -65,7 +65,7 @@
 <text x="331.0" y="416.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 1.05 KB</text>
 <text x="242.0" y="435.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">sonic</text>
 <rect x="252.0" y="424.0" width="144.1" height="15.0" fill="#7b7fd4" rx="3.0"/>
-<text x="403.1" y="435.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">4 allocs · 1.20 KB</text>
+<text x="403.1" y="435.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">4 allocs · 1.18 KB</text>
 <text x="242.0" y="454.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">segmentio</text>
 <rect x="252.0" y="443.0" width="216.1" height="15.0" fill="#9bb7d9" rx="3.0"/>
 <text x="475.1" y="454.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">8 allocs · 1.15 KB</text>
@@ -112,13 +112,13 @@
 <text x="327.5" y="683.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">3 allocs · 146 KB</text>
 <text x="242.0" y="702.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">sonic</text>
 <rect x="252.0" y="691.0" width="388.1" height="15.0" fill="#7b7fd4" rx="3.0"/>
-<text x="647.1" y="702.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">504 allocs · 215 KB</text>
+<text x="647.1" y="702.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">504 allocs · 187 KB</text>
 <text x="242.0" y="721.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">segmentio</text>
 <rect x="252.0" y="710.0" width="456.2" height="15.0" fill="#9bb7d9" rx="3.0"/>
-<text x="715.2" y="721.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">1503 allocs · 171 KB</text>
+<text x="715.2" y="721.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">1502 allocs · 166 KB</text>
 <text x="242.0" y="740.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">easyjson</text>
 <rect x="252.0" y="729.0" width="180.3" height="15.0" fill="#5aa9e6" rx="3.0"/>
-<text x="439.3" y="740.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">18 allocs · 142 KB</text>
+<text x="439.3" y="740.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">18 allocs · 141 KB</text>
 <text x="242.0" y="759.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">protobuf</text>
 <rect x="252.0" y="748.0" width="542.6" height="15.0" fill="#e07b39" rx="3.0"/>
 <text x="801.6" y="759.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">6002 allocs · 178 KB</text>
@@ -130,12 +130,12 @@
 <text x="302.2" y="797.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 81.9 KB</text>
 <text x="242.0" y="816.5" text-anchor="end" font-size="12" fill="#0d9488" font-weight="bold">protobuf-fast (no codegen)</text>
 <rect x="252.0" y="805.0" width="43.2" height="15.0" fill="#0d9488" rx="3.0"/>
-<text x="302.2" y="816.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 82.3 KB</text>
+<text x="302.2" y="816.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 82.1 KB</text>
 <text x="242.0" y="835.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">protojson</text>
 <rect x="252.0" y="824.0" width="598.3" height="15.0" fill="#b0a6a0" rx="3.0"/>
-<text x="857.3" y="835.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">14667 allocs · 1.08 MB</text>
+<text x="857.3" y="835.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">14666 allocs · 1.08 MB</text>
 <text x="252.0" y="891.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">Telemetry</text>
-<text x="402.0" y="891.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">garbage/round-trip: stdjson 199 KB · protobuf 82.1 KB · vtprotobuf 82.1 KB</text>
+<text x="402.0" y="891.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">garbage/round-trip: stdjson 200 KB · protobuf 82.1 KB · vtprotobuf 82.1 KB</text>
 <line x1="252.0" y1="901.0" x2="252.0" y2="1106.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <text x="252.0" y="1122.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">1</text>
 <line x1="431.5" y1="901.0" x2="431.5" y2="1106.0" stroke="#e5e7eb" stroke-width="1.0"/>
@@ -148,22 +148,22 @@
 <text x="970.0" y="1122.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">10000</text>
 <text x="242.0" y="912.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">stdjson</text>
 <rect x="252.0" y="901.0" width="54.0" height="15.0" fill="#4e79a7" rx="3.0"/>
-<text x="313.0" y="912.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 57.4 KB</text>
+<text x="313.0" y="912.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 58.2 KB</text>
 <text x="242.0" y="931.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">jsonv2</text>
 <rect x="252.0" y="920.0" width="54.0" height="15.0" fill="#76b7b2" rx="3.0"/>
 <text x="313.0" y="931.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 58.2 KB</text>
 <text x="242.0" y="950.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">goccy</text>
 <rect x="252.0" y="939.0" width="54.0" height="15.0" fill="#2f6fd0" rx="3.0"/>
-<text x="313.0" y="950.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 60.7 KB</text>
+<text x="313.0" y="950.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 58.2 KB</text>
 <text x="242.0" y="969.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">sonic</text>
 <rect x="252.0" y="958.0" width="85.6" height="15.0" fill="#7b7fd4" rx="3.0"/>
-<text x="344.6" y="969.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">3 allocs · 58.5 KB</text>
+<text x="344.6" y="969.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">3 allocs · 60.8 KB</text>
 <text x="242.0" y="988.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">segmentio</text>
 <rect x="252.0" y="977.0" width="54.0" height="15.0" fill="#9bb7d9" rx="3.0"/>
-<text x="313.0" y="988.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 58.2 KB</text>
+<text x="313.0" y="988.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 59.0 KB</text>
 <text x="242.0" y="1007.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">easyjson</text>
 <rect x="252.0" y="996.0" width="200.0" height="15.0" fill="#5aa9e6" rx="3.0"/>
-<text x="459.0" y="1007.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">13 allocs · 59.1 KB</text>
+<text x="459.0" y="1007.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">13 allocs · 58.9 KB</text>
 <text x="242.0" y="1026.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">protobuf</text>
 <rect x="252.0" y="1015.0" width="54.0" height="15.0" fill="#e07b39" rx="3.0"/>
 <text x="313.0" y="1026.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 41.0 KB</text>
@@ -200,7 +200,7 @@
 <text x="331.0" y="1217.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 2.07 KB</text>
 <text x="242.0" y="1236.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">sonic</text>
 <rect x="252.0" y="1225.0" width="144.1" height="15.0" fill="#7b7fd4" rx="3.0"/>
-<text x="403.1" y="1236.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">4 allocs · 2.31 KB</text>
+<text x="403.1" y="1236.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">4 allocs · 2.23 KB</text>
 <text x="242.0" y="1255.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">segmentio</text>
 <rect x="252.0" y="1244.0" width="321.3" height="15.0" fill="#9bb7d9" rx="3.0"/>
 <text x="580.3" y="1255.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">22 allocs · 2.39 KB</text>
@@ -220,8 +220,8 @@
 <rect x="252.0" y="1339.0" width="72.0" height="15.0" fill="#0d9488" rx="3.0"/>
 <text x="331.0" y="1350.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">2 allocs · 1.82 KB</text>
 <text x="242.0" y="1369.5" text-anchor="end" font-size="12" fill="#374151" font-weight="normal">protojson</text>
-<rect x="252.0" y="1358.0" width="522.2" height="15.0" fill="#b0a6a0" rx="3.0"/>
-<text x="781.2" y="1369.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">152 allocs · 8.71 KB</text>
-<text x="28.0" y="1441.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">Marshal only. Unmarshal allocation counts are set by the object graph (≈5,870 for LargeBatch in every codec). vtprotobuf with a reused buffer: 0 allocs.</text>
+<rect x="252.0" y="1358.0" width="523.5" height="15.0" fill="#b0a6a0" rx="3.0"/>
+<text x="782.5" y="1369.5" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">154 allocs · 8.74 KB</text>
+<text x="28.0" y="1441.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">Marshal only. goccy, vtprotobuf, and protobuf-fast hold 2 allocs/op everywhere; vtprotobuf reusebuf = 0 allocs.</text>
 <text x="1072.0" y="1441.0" text-anchor="end" font-size="10" fill="#9ca3af" font-weight="normal">Raspberry Pi 4 Model B Rev 1.4 · go1.27.4  linux/arm64, 4 CPUs</text>
 </svg>

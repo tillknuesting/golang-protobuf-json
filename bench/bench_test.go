@@ -10,6 +10,8 @@ package bench_test
 import (
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/tillknuesting/golang-protobuf-json/internal/codecs"
 )
 
@@ -62,6 +64,39 @@ func BenchmarkUnmarshal(b *testing.B) {
 					}
 					sink = out
 				}
+			})
+		}
+		pbWire, err := proto.Marshal(s.PBVal)
+		if err != nil {
+			b.Fatal(err)
+		}
+		for _, rc := range codecs.ReferenceCodecs() {
+			sess := rc.NewSession(s, pbWire)
+			dec, err := sess.Unmarshal(pbWire)
+			if err != nil {
+				b.Fatalf("%s unmarshal sanity: %v", rc.Name, err)
+			}
+			if !proto.Equal(dec, s.PBVal) {
+				b.Fatalf("%s unmarshal sanity mismatch", rc.Name)
+			}
+			if sess.Release != nil {
+				sess.Release()
+			}
+			b.Run(s.Name+"/"+rc.Name, func(b *testing.B) {
+				b.ReportAllocs()
+				b.SetBytes(int64(len(pbWire)))
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					out, err := sess.Unmarshal(pbWire)
+					if err != nil {
+						b.Fatal(err)
+					}
+					sink = out
+					if sess.Release != nil {
+						sess.Release()
+					}
+				}
+				sink = nil
 			})
 		}
 	}
@@ -138,5 +173,35 @@ func BenchmarkMarshalVTReuseBuf(b *testing.B) {
 				sink = buf[:n]
 			}
 		})
+	}
+}
+
+// BenchmarkMarshalHyperPBFallback measures proto.Marshal on a decoded
+// *hyperpb.Message. hyperpb is read-only and does not implement a custom
+// Marshal fast path, so proto.Marshal falls back to generic protoreflect.
+func BenchmarkMarshalHyperPBFallback(b *testing.B) {
+	for _, s := range codecs.Scenarios() {
+		pbWire, err := proto.Marshal(s.PBVal)
+		if err != nil {
+			b.Fatal(err)
+		}
+		for _, rc := range codecs.ReferenceCodecs() {
+			sess := rc.NewSession(s, pbWire)
+			if sess.MarshalFallback == nil {
+				continue
+			}
+			b.Run(s.Name+"/"+rc.Name+"-marshal-fallback", func(b *testing.B) {
+				b.ReportAllocs()
+				b.SetBytes(int64(len(pbWire)))
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					out, err := sess.MarshalFallback()
+					if err != nil {
+						b.Fatal(err)
+					}
+					sink = out
+				}
+			})
+		}
 	}
 }

@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="969" viewBox="0 0 1100 969" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
+<title>Protobuf Unmarshal comparison: official vs vtprotobuf vs protobuf-fast vs hyperpb-go</title>
+<rect x="0" y="0" width="1100" height="969" fill="#ffffff"/>
+<text x="28.0" y="34.0" text-anchor="start" font-size="21" fill="#111827" font-weight="bold">Protobuf Unmarshal — drop-in structs vs hyperpb-go read-only dynamic VM (lower is better)</text>
+<text x="28.0" y="56.0" text-anchor="start" font-size="12" fill="#6b7280" font-weight="normal">Identical wire bytes · hyperpb is read-only protoreflect (no typed structs, no mutation, no fast Marshal); hyperpb-arena reuses Shared + zero-copy</text>
+<rect x="28.0" y="70.0" width="11.0" height="11.0" fill="#e07b39" rx="2.0"/>
+<text x="43.0" y="80.0" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">official v1.36.12 (Go structs)</text>
+<rect x="231.0" y="70.0" width="11.0" height="11.0" fill="#3d9970" rx="2.0"/>
+<text x="246.0" y="80.0" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">vtprotobuf (codegen, no UTF-8)</text>
+<rect x="434.0" y="70.0" width="11.0" height="11.0" fill="#0d9488" rx="2.0"/>
+<text x="449.0" y="80.0" text-anchor="start" font-size="10" fill="#374151" font-weight="bold">protobuf-fast (drop-in VM)</text>
+<rect x="613.8" y="70.0" width="11.0" height="11.0" fill="#7c3aed" rx="2.0"/>
+<text x="628.8" y="80.0" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">hyperpb (read-only, default)</text>
+<rect x="805.2" y="70.0" width="11.0" height="11.0" fill="#a855f7" rx="2.0"/>
+<text x="820.2" y="80.0" text-anchor="start" font-size="10" fill="#374151" font-weight="bold">hyperpb-arena (reused+alias)</text>
+<text x="258.0" y="116.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">SmallEvent</text>
+<text x="388.0" y="116.0" text-anchor="start" font-size="10" fill="#6b7280" font-weight="normal">— safe fresh-alloc: protobuf-fast 1.49× vs hyperpb · arena ceiling: 5.8× vs official</text>
+<line x1="258.0" y1="126.0" x2="258.0" y2="227.0" stroke="#e5e7eb" stroke-width="1.0"/>
+<line x1="408.5" y1="126.0" x2="408.5" y2="227.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="408.5" y="242.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">1.66 µs</text>
+<line x1="559.0" y1="126.0" x2="559.0" y2="227.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="559.0" y="242.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">3.32 µs</text>
+<line x1="709.5" y1="126.0" x2="709.5" y2="227.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="709.5" y="242.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">4.98 µs</text>
+<line x1="860.0" y1="126.0" x2="860.0" y2="227.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="860.0" y="242.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">6.64 µs</text>
+<text x="248.0" y="138.5" text-anchor="end" font-size="11" fill="#e07b39" font-weight="normal">official v1.36.12 (Go structs)</text>
+<rect x="258.0" y="126.0" width="602.0" height="17.0" fill="#e07b39" rx="3.0"/>
+<text x="868.0" y="138.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">6.64 µs  (24 allocs · 792 B)</text>
+<text x="248.0" y="159.5" text-anchor="end" font-size="11" fill="#3d9970" font-weight="normal">vtprotobuf (codegen, no UTF-8)</text>
+<rect x="258.0" y="147.0" width="211.7" height="17.0" fill="#3d9970" rx="3.0"/>
+<text x="477.7" y="159.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">2.34 µs  (12 allocs · 600 B)</text>
+<text x="248.0" y="180.5" text-anchor="end" font-size="11" fill="#0d9488" font-weight="bold">protobuf-fast (drop-in VM)</text>
+<rect x="258.0" y="168.0" width="241.0" height="17.0" fill="#0d9488" rx="3.0"/>
+<text x="507.0" y="180.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">2.66 µs  (4 allocs · 640 B)</text>
+<text x="248.0" y="201.5" text-anchor="end" font-size="11" fill="#7c3aed" font-weight="normal">hyperpb (read-only, default)</text>
+<rect x="258.0" y="189.0" width="359.9" height="17.0" fill="#7c3aed" rx="3.0"/>
+<text x="625.9" y="201.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">3.97 µs  (5 allocs · 1.41 KB)</text>
+<text x="248.0" y="222.5" text-anchor="end" font-size="11" fill="#a855f7" font-weight="bold">hyperpb-arena (reused+alias)</text>
+<rect x="258.0" y="210.0" width="104.5" height="17.0" fill="#a855f7" rx="3.0"/>
+<text x="370.5" y="222.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">1.15 µs  (0 allocs · reused Shared + alias)</text>
+<text x="258.0" y="281.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">MediumOrder</text>
+<text x="388.0" y="281.0" text-anchor="start" font-size="10" fill="#6b7280" font-weight="normal">— safe fresh-alloc: protobuf-fast 1.10× vs hyperpb · arena ceiling: 6.3× vs official</text>
+<line x1="258.0" y1="291.0" x2="258.0" y2="392.0" stroke="#e5e7eb" stroke-width="1.0"/>
+<line x1="408.5" y1="291.0" x2="408.5" y2="392.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="408.5" y="407.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">5.04 µs</text>
+<line x1="559.0" y1="291.0" x2="559.0" y2="392.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="559.0" y="407.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">10.1 µs</text>
+<line x1="709.5" y1="291.0" x2="709.5" y2="392.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="709.5" y="407.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">15.1 µs</text>
+<line x1="860.0" y1="291.0" x2="860.0" y2="392.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="860.0" y="407.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">20.1 µs</text>
+<text x="248.0" y="303.5" text-anchor="end" font-size="11" fill="#e07b39" font-weight="normal">official v1.36.12 (Go structs)</text>
+<rect x="258.0" y="291.0" width="602.0" height="17.0" fill="#e07b39" rx="3.0"/>
+<text x="868.0" y="303.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">20.1 µs  (75 allocs · 2.19 KB)</text>
+<text x="248.0" y="324.5" text-anchor="end" font-size="11" fill="#3d9970" font-weight="normal">vtprotobuf (codegen, no UTF-8)</text>
+<rect x="258.0" y="312.0" width="265.3" height="17.0" fill="#3d9970" rx="3.0"/>
+<text x="531.3" y="324.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">8.88 µs  (51 allocs · 1.81 KB)</text>
+<text x="248.0" y="345.5" text-anchor="end" font-size="11" fill="#0d9488" font-weight="bold">protobuf-fast (drop-in VM)</text>
+<rect x="258.0" y="333.0" width="236.0" height="17.0" fill="#0d9488" rx="3.0"/>
+<text x="502.0" y="345.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">7.90 µs  (10 allocs · 1.83 KB)</text>
+<text x="248.0" y="366.5" text-anchor="end" font-size="11" fill="#7c3aed" font-weight="normal">hyperpb (read-only, default)</text>
+<rect x="258.0" y="354.0" width="260.5" height="17.0" fill="#7c3aed" rx="3.0"/>
+<text x="526.5" y="366.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">8.72 µs  (6 allocs · 2.56 KB)</text>
+<text x="248.0" y="387.5" text-anchor="end" font-size="11" fill="#a855f7" font-weight="bold">hyperpb-arena (reused+alias)</text>
+<rect x="258.0" y="375.0" width="95.7" height="17.0" fill="#a855f7" rx="3.0"/>
+<text x="361.7" y="387.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">3.20 µs  (0 allocs · reused Shared + alias)</text>
+<text x="258.0" y="446.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">LargeBatch</text>
+<text x="388.0" y="446.0" text-anchor="start" font-size="10" fill="#6b7280" font-weight="normal">— safe fresh-alloc: hyperpb 1.12× vs protobuf-fast (arena maps) · arena ceiling: 7.4× vs official</text>
+<line x1="258.0" y1="456.0" x2="258.0" y2="557.0" stroke="#e5e7eb" stroke-width="1.0"/>
+<line x1="408.5" y1="456.0" x2="408.5" y2="557.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="408.5" y="572.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">818 µs</text>
+<line x1="559.0" y1="456.0" x2="559.0" y2="557.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="559.0" y="572.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">1.64 ms</text>
+<line x1="709.5" y1="456.0" x2="709.5" y2="557.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="709.5" y="572.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">2.45 ms</text>
+<line x1="860.0" y1="456.0" x2="860.0" y2="557.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="860.0" y="572.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">3.27 ms</text>
+<text x="248.0" y="468.5" text-anchor="end" font-size="11" fill="#e07b39" font-weight="normal">official v1.36.12 (Go structs)</text>
+<rect x="258.0" y="456.0" width="602.0" height="17.0" fill="#e07b39" rx="3.0"/>
+<text x="868.0" y="468.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">3.27 ms  (11873 allocs · 406 KB)</text>
+<text x="248.0" y="489.5" text-anchor="end" font-size="11" fill="#3d9970" font-weight="normal">vtprotobuf (codegen, no UTF-8)</text>
+<rect x="258.0" y="477.0" width="220.3" height="17.0" fill="#3d9970" rx="3.0"/>
+<text x="486.3" y="489.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">1.20 ms  (5873 allocs · 310 KB)</text>
+<text x="248.0" y="510.5" text-anchor="end" font-size="11" fill="#0d9488" font-weight="bold">protobuf-fast (drop-in VM)</text>
+<rect x="258.0" y="498.0" width="199.7" height="17.0" fill="#0d9488" rx="3.0"/>
+<text x="465.7" y="510.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">1.08 ms  (1087 allocs · 302 KB)</text>
+<text x="248.0" y="531.5" text-anchor="end" font-size="11" fill="#7c3aed" font-weight="normal">hyperpb (read-only, default)</text>
+<rect x="258.0" y="519.0" width="177.9" height="17.0" fill="#7c3aed" rx="3.0"/>
+<text x="443.9" y="531.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">966 µs  (16 allocs · 400 KB)</text>
+<text x="248.0" y="552.5" text-anchor="end" font-size="11" fill="#a855f7" font-weight="bold">hyperpb-arena (reused+alias)</text>
+<rect x="258.0" y="540.0" width="81.8" height="17.0" fill="#a855f7" rx="3.0"/>
+<text x="347.8" y="552.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">444 µs  (0 allocs · reused Shared + alias)</text>
+<text x="258.0" y="611.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">Telemetry</text>
+<text x="388.0" y="611.0" text-anchor="start" font-size="10" fill="#6b7280" font-weight="normal">— safe fresh-alloc: hyperpb 1.12× vs protobuf-fast (arena maps) · arena ceiling: 3.5× vs official</text>
+<line x1="258.0" y1="621.0" x2="258.0" y2="722.0" stroke="#e5e7eb" stroke-width="1.0"/>
+<line x1="408.5" y1="621.0" x2="408.5" y2="722.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="408.5" y="737.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">31.4 µs</text>
+<line x1="559.0" y1="621.0" x2="559.0" y2="722.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="559.0" y="737.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">62.9 µs</text>
+<line x1="709.5" y1="621.0" x2="709.5" y2="722.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="709.5" y="737.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">94.3 µs</text>
+<line x1="860.0" y1="621.0" x2="860.0" y2="722.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="860.0" y="737.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">126 µs</text>
+<text x="248.0" y="633.5" text-anchor="end" font-size="11" fill="#e07b39" font-weight="normal">official v1.36.12 (Go structs)</text>
+<rect x="258.0" y="621.0" width="539.2" height="17.0" fill="#e07b39" rx="3.0"/>
+<text x="805.2" y="633.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">113 µs  (5 allocs · 41.1 KB)</text>
+<text x="248.0" y="654.5" text-anchor="end" font-size="11" fill="#3d9970" font-weight="normal">vtprotobuf (codegen, no UTF-8)</text>
+<rect x="258.0" y="642.0" width="602.0" height="17.0" fill="#3d9970" rx="3.0"/>
+<text x="868.0" y="654.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">126 µs  (5 allocs · 41.1 KB)</text>
+<text x="248.0" y="675.5" text-anchor="end" font-size="11" fill="#0d9488" font-weight="bold">protobuf-fast (drop-in VM)</text>
+<rect x="258.0" y="663.0" width="508.2" height="17.0" fill="#0d9488" rx="3.0"/>
+<text x="774.2" y="675.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">106 µs  (5 allocs · 41.1 KB)</text>
+<text x="248.0" y="696.5" text-anchor="end" font-size="11" fill="#7c3aed" font-weight="normal">hyperpb (read-only, default)</text>
+<rect x="258.0" y="684.0" width="452.6" height="17.0" fill="#7c3aed" rx="3.0"/>
+<text x="718.6" y="696.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">94.5 µs  (5 allocs · 68.8 KB)</text>
+<text x="248.0" y="717.5" text-anchor="end" font-size="11" fill="#a855f7" font-weight="bold">hyperpb-arena (reused+alias)</text>
+<rect x="258.0" y="705.0" width="154.3" height="17.0" fill="#a855f7" rx="3.0"/>
+<text x="420.3" y="717.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">32.2 µs  (0 allocs · reused Shared + alias)</text>
+<text x="258.0" y="776.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">LogEntry</text>
+<text x="388.0" y="776.0" text-anchor="start" font-size="10" fill="#6b7280" font-weight="normal">— safe fresh-alloc: protobuf-fast 1.38× vs hyperpb · arena ceiling: 6.7× vs official</text>
+<line x1="258.0" y1="786.0" x2="258.0" y2="887.0" stroke="#e5e7eb" stroke-width="1.0"/>
+<line x1="408.5" y1="786.0" x2="408.5" y2="887.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="408.5" y="902.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">9.51 µs</text>
+<line x1="559.0" y1="786.0" x2="559.0" y2="887.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="559.0" y="902.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">19.0 µs</text>
+<line x1="709.5" y1="786.0" x2="709.5" y2="887.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="709.5" y="902.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">28.5 µs</text>
+<line x1="860.0" y1="786.0" x2="860.0" y2="887.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
+<text x="860.0" y="902.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">38.0 µs</text>
+<text x="248.0" y="798.5" text-anchor="end" font-size="11" fill="#e07b39" font-weight="normal">official v1.36.12 (Go structs)</text>
+<rect x="258.0" y="786.0" width="602.0" height="17.0" fill="#e07b39" rx="3.0"/>
+<text x="868.0" y="798.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">38.0 µs  (140 allocs · 5.44 KB)</text>
+<text x="248.0" y="819.5" text-anchor="end" font-size="11" fill="#3d9970" font-weight="normal">vtprotobuf (codegen, no UTF-8)</text>
+<rect x="258.0" y="807.0" width="247.9" height="17.0" fill="#3d9970" rx="3.0"/>
+<text x="513.9" y="819.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">15.7 µs  (60 allocs · 4.16 KB)</text>
+<text x="248.0" y="840.5" text-anchor="end" font-size="11" fill="#0d9488" font-weight="bold">protobuf-fast (drop-in VM)</text>
+<rect x="258.0" y="828.0" width="181.6" height="17.0" fill="#0d9488" rx="3.0"/>
+<text x="447.6" y="840.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">11.5 µs  (7 allocs · 3.26 KB)</text>
+<text x="248.0" y="861.5" text-anchor="end" font-size="11" fill="#7c3aed" font-weight="normal">hyperpb (read-only, default)</text>
+<rect x="258.0" y="849.0" width="250.6" height="17.0" fill="#7c3aed" rx="3.0"/>
+<text x="516.6" y="861.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">15.8 µs  (7 allocs · 5.52 KB)</text>
+<text x="248.0" y="882.5" text-anchor="end" font-size="11" fill="#a855f7" font-weight="bold">hyperpb-arena (reused+alias)</text>
+<rect x="258.0" y="870.0" width="90.0" height="17.0" fill="#a855f7" rx="3.0"/>
+<text x="356.0" y="882.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">5.68 µs  (0 allocs · reused Shared + alias)</text>
+<text x="28.0" y="957.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">All except vtprotobuf validate UTF-8; hyperpb v0.1.3 PGO excluded (failed proto.Equal on repeated string).</text>
+<text x="1072.0" y="957.0" text-anchor="end" font-size="10" fill="#9ca3af" font-weight="normal">Raspberry Pi 4 Model B Rev 1.4 · go1.27.4  linux/arm64, 4 CPUs</text>
+</svg>

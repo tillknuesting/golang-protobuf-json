@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/tillknuesting/golang-protobuf-json/internal/codecs"
 )
 
@@ -187,6 +189,55 @@ func main() {
 				r.rt.nsPerOp)
 		}
 		md.WriteString("\nSorted by round-trip. MB/s = wire bytes / time. B/op + allocs/op = heap garbage the GC must reclaim per call.\n\n")
+	}
+
+	if refs := codecs.ReferenceCodecs(); len(refs) > 0 {
+		md.WriteString("## Reference — Unmarshal-only dynamic codecs (hyperpb-go)\n\n")
+		md.WriteString("`buf.build/go/hyperpb` is a read-only dynamic Protobuf unmarshaler (`protoreflect.Message`, no mutation, no custom Marshal fast path — `proto.Marshal` falls back to generic `protoreflect`). Measured on identical official Protobuf wire bytes:\n\n")
+		md.WriteString("| Scenario | Codec | Wire B | Unmarshal ns/op | Unmarshal MB/s | Unmarshal B/op | Unmarshal allocs/op | Marshal fallback ns/op |\n")
+		md.WriteString("|---|---|--:|--:|--:|--:|--:|--:|\n")
+		for _, s := range codecs.Scenarios() {
+			wire, err := proto.Marshal(s.PBVal)
+			if err != nil {
+				fmt.Fprintf(os.Stderr, "%s/pb wire: %v\n", s.Name, err)
+				os.Exit(1)
+			}
+			for _, rc := range refs {
+				sess := rc.NewSession(s, wire)
+				uRes, err := measure(*dur, *runs, func() error {
+					v, e := sess.Unmarshal(wire)
+					sink = v
+					if sess.Release != nil {
+						sess.Release()
+					}
+					return e
+				})
+				sink = nil
+				if err != nil {
+					fmt.Fprintf(os.Stderr, "%s/%s: %v\n", s.Name, rc.Name, err)
+					os.Exit(1)
+				}
+				mCol := "n/a (read-only)"
+				if sess.MarshalFallback != nil {
+					mRes, err := measure(*dur, *runs, func() error {
+						b, e := sess.MarshalFallback()
+						sink = b
+						return e
+					})
+					if err != nil {
+						fmt.Fprintf(os.Stderr, "%s/%s marshal fallback: %v\n", s.Name, rc.Name, err)
+						os.Exit(1)
+					}
+					mCol = fmt.Sprintf("%.0f", mRes.nsPerOp)
+				}
+				mbps := float64(len(wire)) / uRes.nsPerOp * 1000
+				fmt.Fprintf(&md, "| %s | %s | %d | %.0f | %.0f | %.0f | %.0f | %s |\n",
+					s.Name, rc.Name, len(wire),
+					uRes.nsPerOp, mbps, uRes.bytesPerOp, uRes.allocsPerOp, mCol)
+				fmt.Fprintf(os.Stderr, "done %s/%s\n", s.Name, rc.Name)
+			}
+		}
+		md.WriteString("\nNotes: `hyperpb` uses safe default settings (fresh heap-allocated message, no input aliasing, full UTF-8 validation). `hyperpb-arena` reuses a `hyperpb.Shared` arena (`Free()` per message) with `WithAllowAlias(true)` zero-copy strings (note: `hyperpb` v0.1.3 experimental online PGO `Recompile` failed `proto.Equal` on `repeated string` fields, so only correctness-verified modes are reported).\n\n")
 	}
 
 	if err := os.WriteFile(*out, []byte(md.String()), 0o644); err != nil {

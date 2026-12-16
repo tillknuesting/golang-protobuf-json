@@ -38,8 +38,8 @@
 <text x="366.5" y="403.6" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">481 B</text>
 <rect x="389.0" y="405.9" width="33.0" height="64.1" fill="#9bb7d9" rx="3.0"/>
 <text x="405.5" y="400.9" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">515 B</text>
-<rect x="428.0" y="414.5" width="33.0" height="55.5" fill="#a7d7c5" rx="3.0"/>
-<text x="444.5" y="409.5" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">414 B</text>
+<rect x="428.0" y="414.6" width="33.0" height="55.4" fill="#a7d7c5" rx="3.0"/>
+<text x="444.5" y="409.6" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">413 B</text>
 <text x="386.0" y="490.0" text-anchor="middle" font-size="12" fill="#111827" font-weight="bold">MediumOrder</text>
 <text x="386.0" y="507.0" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="normal">Protobuf = 50% of JSON</text>
 <rect x="505.0" y="188.4" width="33.0" height="281.6" fill="#2f6fd0" rx="3.0"/>
@@ -48,8 +48,8 @@
 <text x="560.5" y="204.3" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">78.8 KB</text>
 <rect x="583.0" y="259.1" width="33.0" height="210.9" fill="#9bb7d9" rx="3.0"/>
 <text x="599.5" y="254.1" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">22.1 KB</text>
-<rect x="622.0" y="255.0" width="33.0" height="215.0" fill="#a7d7c5" rx="3.0"/>
-<text x="638.5" y="250.0" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">24.5 KB</text>
+<rect x="622.0" y="254.9" width="33.0" height="215.1" fill="#a7d7c5" rx="3.0"/>
+<text x="638.5" y="249.9" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">24.6 KB</text>
 <text x="580.0" y="490.0" text-anchor="middle" font-size="12" fill="#111827" font-weight="bold">LargeBatch</text>
 <text x="580.0" y="507.0" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="normal">Protobuf = 59% of JSON</text>
 <rect x="699.0" y="226.0" width="33.0" height="244.0" fill="#2f6fd0" rx="3.0"/>
@@ -68,8 +68,8 @@
 <text x="948.5" y="352.8" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">1.77 KB</text>
 <rect x="971.0" y="391.4" width="33.0" height="78.6" fill="#9bb7d9" rx="3.0"/>
 <text x="987.5" y="386.4" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">747 B</text>
-<rect x="1010.0" y="390.2" width="33.0" height="79.8" fill="#a7d7c5" rx="3.0"/>
-<text x="1026.5" y="385.2" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">771 B</text>
+<rect x="1010.0" y="390.6" width="33.0" height="79.4" fill="#a7d7c5" rx="3.0"/>
+<text x="1026.5" y="385.6" text-anchor="middle" font-size="10" fill="#374151" font-weight="normal">762 B</text>
 <text x="968.0" y="490.0" text-anchor="middle" font-size="12" fill="#111827" font-weight="bold">LogEntry</text>
 <text x="968.0" y="507.0" text-anchor="middle" font-size="10" fill="#6b7280" font-weight="normal">Protobuf = 93% of JSON</text>
 <text x="28.0" y="548.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">gzip at default compression. Note LargeBatch: gzipped JSON is smaller than gzipped Protobuf.</text>

@@ -76,6 +76,45 @@ func TestProtobufInterop(t *testing.T) {
 	}
 }
 
+// TestReferenceCodecs: specialized Unmarshal-only codecs (e.g. hyperpb-go)
+// must decode official Protobuf wire bytes into an equal proto.Message.
+func TestReferenceCodecs(t *testing.T) {
+	for _, s := range codecs.Scenarios() {
+		data, err := proto.Marshal(s.PBVal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, rc := range codecs.ReferenceCodecs() {
+			t.Run(s.Name+"/"+rc.Name, func(t *testing.T) {
+				sess := rc.NewSession(s, data)
+				dec, err := sess.Unmarshal(data)
+				if err != nil {
+					t.Fatalf("unmarshal: %v", err)
+				}
+				if !proto.Equal(dec, s.PBVal) {
+					t.Fatalf("proto mismatch\n got: %v\nwant: %v", dec, s.PBVal)
+				}
+				if sess.Release != nil {
+					sess.Release()
+				}
+				if sess.MarshalFallback != nil {
+					reWire, err := sess.MarshalFallback()
+					if err != nil {
+						t.Fatalf("marshal fallback: %v", err)
+					}
+					back := s.NewPBTarget()
+					if err := proto.Unmarshal(reWire, back); err != nil {
+						t.Fatalf("unmarshal fallback wire: %v", err)
+					}
+					if !proto.Equal(back, s.PBVal) {
+						t.Fatalf("marshal fallback round-trip mismatch")
+					}
+				}
+			})
+		}
+	}
+}
+
 func gzipLen(t *testing.T, data []byte) int {
 	t.Helper()
 	var buf bytes.Buffer

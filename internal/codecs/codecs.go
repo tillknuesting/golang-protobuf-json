@@ -93,6 +93,30 @@ type Codec struct {
 	Unmarshal func(s *Scenario, data []byte) (any, error)
 }
 
+// ReferenceSession holds reusable per-scenario state for a ReferenceCodec
+// (such as a compiled hyperpb.MessageType and optional reusable Shared arena).
+type ReferenceSession struct {
+	// Unmarshal decodes wire bytes into a proto.Message valid until Release.
+	Unmarshal func(data []byte) (proto.Message, error)
+	// Release frees reusable arena memory after reading the decoded message
+	// (nil for heap-allocated codecs).
+	Release func()
+	// MarshalFallback optionally marshals a pre-decoded message via proto.Marshal
+	// to show fallback cost on read-only codecs.
+	MarshalFallback func() ([]byte, error)
+}
+
+// ReferenceCodec describes an Unmarshal-focused / read-only codec (such as
+// buf.build/go/hyperpb) that does not implement symmetric typed-struct
+// Marshal+Unmarshal round-trips, benchmarked alongside standard codecs as a
+// reference point.
+type ReferenceCodec struct {
+	Name       string
+	Format     string
+	Note       string
+	NewSession func(s *Scenario, wire []byte) ReferenceSession
+}
+
 func jsonCodec(name string,
 	marshal func(any) ([]byte, error),
 	unmarshal func([]byte, any) error) Codec {

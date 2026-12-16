@@ -10,30 +10,30 @@
 <rect x="365.6" y="68.0" width="12.0" height="12.0" fill="#0d9488" rx="2.0"/>
 <text x="382.6" y="79.0" text-anchor="start" font-size="12" fill="#374151" font-weight="bold">protobuf-fast (no codegen)</text>
 <text x="235.0" y="112.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">SmallEvent</text>
-<text x="385.0" y="112.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 3.2× faster than official · unmarshal allocs: 24 → 12 → 4</text>
+<text x="385.0" y="112.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 3.3× faster than official · unmarshal allocs: 24 → 12 → 4</text>
 <line x1="235.0" y1="122.0" x2="235.0" y2="189.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <line x1="403.8" y1="122.0" x2="403.8" y2="189.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="403.8" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">3.05 µs</text>
+<text x="403.8" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">3.07 µs</text>
 <line x1="572.5" y1="122.0" x2="572.5" y2="189.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="572.5" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">6.11 µs</text>
+<text x="572.5" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">6.15 µs</text>
 <line x1="741.2" y1="122.0" x2="741.2" y2="189.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="741.2" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">9.16 µs</text>
+<text x="741.2" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">9.22 µs</text>
 <line x1="910.0" y1="122.0" x2="910.0" y2="189.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="910.0" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">12.2 µs</text>
+<text x="910.0" y="204.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">12.3 µs</text>
 <text x="225.0" y="135.5" text-anchor="end" font-size="12" fill="#e07b39" font-weight="normal">official v1.36.12</text>
 <rect x="235.0" y="122.0" width="675.0" height="19.0" fill="#e07b39" rx="3.0"/>
-<text x="918.0" y="135.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">12.2 µs  (24 decode allocs)</text>
+<text x="918.0" y="135.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">12.3 µs  (24 decode allocs)</text>
 <text x="225.0" y="159.5" text-anchor="end" font-size="12" fill="#3d9970" font-weight="normal">vtprotobuf (codegen)</text>
-<rect x="235.0" y="146.0" width="195.3" height="19.0" fill="#3d9970" rx="3.0"/>
-<text x="438.3" y="159.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">3.53 µs  (12 decode allocs)</text>
+<rect x="235.0" y="146.0" width="198.0" height="19.0" fill="#3d9970" rx="3.0"/>
+<text x="441.0" y="159.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">3.61 µs  (12 decode allocs)</text>
 <text x="225.0" y="183.5" text-anchor="end" font-size="12" fill="#0d9488" font-weight="bold">protobuf-fast (no codegen)</text>
-<rect x="235.0" y="170.0" width="208.0" height="19.0" fill="#0d9488" rx="3.0"/>
-<text x="451.0" y="183.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">3.77 µs · ~tied w/ vtprotobuf, 3× fewer allocs</text>
+<rect x="235.0" y="170.0" width="205.6" height="19.0" fill="#0d9488" rx="3.0"/>
+<text x="448.6" y="183.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">3.75 µs · ~tied w/ vtprotobuf, 3× fewer allocs</text>
 <text x="235.0" y="246.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">MediumOrder</text>
-<text x="385.0" y="246.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 2.9× faster than official · unmarshal allocs: 75 → 51 → 10</text>
+<text x="385.0" y="246.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 2.8× faster than official · unmarshal allocs: 75 → 51 → 10</text>
 <line x1="235.0" y1="256.0" x2="235.0" y2="323.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <line x1="403.8" y1="256.0" x2="403.8" y2="323.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="403.8" y="338.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">8.40 µs</text>
+<text x="403.8" y="338.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">8.39 µs</text>
 <line x1="572.5" y1="256.0" x2="572.5" y2="323.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
 <text x="572.5" y="338.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">16.8 µs</text>
 <line x1="741.2" y1="256.0" x2="741.2" y2="323.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
@@ -44,71 +44,71 @@
 <rect x="235.0" y="256.0" width="675.0" height="19.0" fill="#e07b39" rx="3.0"/>
 <text x="918.0" y="269.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">33.6 µs  (75 decode allocs)</text>
 <text x="225.0" y="293.5" text-anchor="end" font-size="12" fill="#3d9970" font-weight="normal">vtprotobuf (codegen)</text>
-<rect x="235.0" y="280.0" width="248.4" height="19.0" fill="#3d9970" rx="3.0"/>
-<text x="491.4" y="293.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">12.4 µs  (51 decode allocs)</text>
+<rect x="235.0" y="280.0" width="252.9" height="19.0" fill="#3d9970" rx="3.0"/>
+<text x="495.9" y="293.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">12.6 µs  (51 decode allocs)</text>
 <text x="225.0" y="317.5" text-anchor="end" font-size="12" fill="#0d9488" font-weight="bold">protobuf-fast (no codegen)</text>
-<rect x="235.0" y="304.0" width="232.4" height="19.0" fill="#0d9488" rx="3.0"/>
-<text x="475.4" y="317.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">11.6 µs · 7% faster than vtprotobuf (10 allocs)</text>
+<rect x="235.0" y="304.0" width="240.5" height="19.0" fill="#0d9488" rx="3.0"/>
+<text x="483.5" y="317.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">12.0 µs · 5% faster than vtprotobuf (10 allocs)</text>
 <text x="235.0" y="380.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">LargeBatch</text>
 <text x="385.0" y="380.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 3.7× faster than official · unmarshal allocs: 11873 → 5873 → 1087</text>
 <line x1="235.0" y1="390.0" x2="235.0" y2="457.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <line x1="403.8" y1="390.0" x2="403.8" y2="457.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="403.8" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">1.40 ms</text>
+<text x="403.8" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">1.39 ms</text>
 <line x1="572.5" y1="390.0" x2="572.5" y2="457.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="572.5" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">2.80 ms</text>
+<text x="572.5" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">2.79 ms</text>
 <line x1="741.2" y1="390.0" x2="741.2" y2="457.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="741.2" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">4.20 ms</text>
+<text x="741.2" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">4.18 ms</text>
 <line x1="910.0" y1="390.0" x2="910.0" y2="457.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="910.0" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">5.60 ms</text>
+<text x="910.0" y="472.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">5.57 ms</text>
 <text x="225.0" y="403.5" text-anchor="end" font-size="12" fill="#e07b39" font-weight="normal">official v1.36.12</text>
 <rect x="235.0" y="390.0" width="675.0" height="19.0" fill="#e07b39" rx="3.0"/>
-<text x="918.0" y="403.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">5.60 ms  (11873 decode allocs)</text>
+<text x="918.0" y="403.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">5.57 ms  (11873 decode allocs)</text>
 <text x="225.0" y="427.5" text-anchor="end" font-size="12" fill="#3d9970" font-weight="normal">vtprotobuf (codegen)</text>
-<rect x="235.0" y="414.0" width="233.6" height="19.0" fill="#3d9970" rx="3.0"/>
-<text x="476.6" y="427.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">1.94 ms  (5873 decode allocs)</text>
+<rect x="235.0" y="414.0" width="209.8" height="19.0" fill="#3d9970" rx="3.0"/>
+<text x="452.8" y="427.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">1.73 ms  (5873 decode allocs)</text>
 <text x="225.0" y="451.5" text-anchor="end" font-size="12" fill="#0d9488" font-weight="bold">protobuf-fast (no codegen)</text>
-<rect x="235.0" y="438.0" width="183.7" height="19.0" fill="#0d9488" rx="3.0"/>
-<text x="426.7" y="451.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">1.52 ms · 27% faster than vtprotobuf (1087 allocs)</text>
+<rect x="235.0" y="438.0" width="183.3" height="19.0" fill="#0d9488" rx="3.0"/>
+<text x="426.3" y="451.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">1.51 ms · 14% faster than vtprotobuf (1087 allocs)</text>
 <text x="235.0" y="514.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">Telemetry</text>
-<text x="385.0" y="514.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 1.4× faster than official · unmarshal allocs: 5 → 5 → 5</text>
+<text x="385.0" y="514.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 1.1× faster than official · unmarshal allocs: 5 → 5 → 5</text>
 <line x1="235.0" y1="524.0" x2="235.0" y2="591.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <line x1="403.8" y1="524.0" x2="403.8" y2="591.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="403.8" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">65.4 µs</text>
+<text x="403.8" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">62.3 µs</text>
 <line x1="572.5" y1="524.0" x2="572.5" y2="591.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="572.5" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">131 µs</text>
+<text x="572.5" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">125 µs</text>
 <line x1="741.2" y1="524.0" x2="741.2" y2="591.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="741.2" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">196 µs</text>
+<text x="741.2" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">187 µs</text>
 <line x1="910.0" y1="524.0" x2="910.0" y2="591.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="910.0" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">262 µs</text>
+<text x="910.0" y="606.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">249 µs</text>
 <text x="225.0" y="537.5" text-anchor="end" font-size="12" fill="#e07b39" font-weight="normal">official v1.36.12</text>
-<rect x="235.0" y="524.0" width="643.6" height="19.0" fill="#e07b39" rx="3.0"/>
-<text x="886.6" y="537.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">249 µs  (5 decode allocs)</text>
+<rect x="235.0" y="524.0" width="593.6" height="19.0" fill="#e07b39" rx="3.0"/>
+<text x="836.6" y="537.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">219 µs  (5 decode allocs)</text>
 <text x="225.0" y="561.5" text-anchor="end" font-size="12" fill="#3d9970" font-weight="normal">vtprotobuf (codegen)</text>
 <rect x="235.0" y="548.0" width="675.0" height="19.0" fill="#3d9970" rx="3.0"/>
-<text x="918.0" y="561.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">262 µs  (5 decode allocs)</text>
+<text x="918.0" y="561.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">249 µs  (5 decode allocs)</text>
 <text x="225.0" y="585.5" text-anchor="end" font-size="12" fill="#0d9488" font-weight="bold">protobuf-fast (no codegen)</text>
-<rect x="235.0" y="572.0" width="472.8" height="19.0" fill="#0d9488" rx="3.0"/>
-<text x="715.8" y="585.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">183 µs · 43% faster than vtprotobuf (5 allocs)</text>
+<rect x="235.0" y="572.0" width="557.2" height="19.0" fill="#0d9488" rx="3.0"/>
+<text x="800.2" y="585.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">206 µs · 21% faster than vtprotobuf (5 allocs)</text>
 <text x="235.0" y="648.0" text-anchor="start" font-size="14" fill="#111827" font-weight="bold">LogEntry</text>
-<text x="385.0" y="648.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 3.8× faster than official · unmarshal allocs: 140 → 60 → 7</text>
+<text x="385.0" y="648.0" text-anchor="start" font-size="11" fill="#6b7280" font-weight="normal">— 3.6× faster than official · unmarshal allocs: 140 → 60 → 7</text>
 <line x1="235.0" y1="658.0" x2="235.0" y2="725.0" stroke="#e5e7eb" stroke-width="1.0"/>
 <line x1="403.8" y1="658.0" x2="403.8" y2="725.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="403.8" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">17.4 µs</text>
+<text x="403.8" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">16.2 µs</text>
 <line x1="572.5" y1="658.0" x2="572.5" y2="725.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="572.5" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">34.7 µs</text>
+<text x="572.5" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">32.4 µs</text>
 <line x1="741.2" y1="658.0" x2="741.2" y2="725.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="741.2" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">52.1 µs</text>
+<text x="741.2" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">48.6 µs</text>
 <line x1="910.0" y1="658.0" x2="910.0" y2="725.0" stroke="#e5e7eb" stroke-width="1.0" stroke-dasharray="3 4"/>
-<text x="910.0" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">69.5 µs</text>
+<text x="910.0" y="740.0" text-anchor="middle" font-size="10" fill="#9ca3af" font-weight="normal">64.9 µs</text>
 <text x="225.0" y="671.5" text-anchor="end" font-size="12" fill="#e07b39" font-weight="normal">official v1.36.12</text>
 <rect x="235.0" y="658.0" width="675.0" height="19.0" fill="#e07b39" rx="3.0"/>
-<text x="918.0" y="671.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">69.5 µs  (140 decode allocs)</text>
+<text x="918.0" y="671.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">64.9 µs  (140 decode allocs)</text>
 <text x="225.0" y="695.5" text-anchor="end" font-size="12" fill="#3d9970" font-weight="normal">vtprotobuf (codegen)</text>
-<rect x="235.0" y="682.0" width="247.1" height="19.0" fill="#3d9970" rx="3.0"/>
-<text x="490.1" y="695.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">25.4 µs  (60 decode allocs)</text>
+<rect x="235.0" y="682.0" width="241.6" height="19.0" fill="#3d9970" rx="3.0"/>
+<text x="484.6" y="695.5" text-anchor="start" font-size="10" fill="#111827" font-weight="normal">23.2 µs  (60 decode allocs)</text>
 <text x="225.0" y="719.5" text-anchor="end" font-size="12" fill="#0d9488" font-weight="bold">protobuf-fast (no codegen)</text>
-<rect x="235.0" y="706.0" width="179.7" height="19.0" fill="#0d9488" rx="3.0"/>
-<text x="422.7" y="719.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">18.5 µs · 37% faster than vtprotobuf (7 allocs)</text>
-<text x="28.0" y="788.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">protobuf-fast preserves 100% Proto3 UTF-8 validation &amp; Reset() (vtprotobuf skips both) with 0 generated per-message code. Raw data: results/protobuf-fast.txt.</text>
+<rect x="235.0" y="706.0" width="188.2" height="19.0" fill="#0d9488" rx="3.0"/>
+<text x="431.2" y="719.5" text-anchor="start" font-size="10" fill="#111827" font-weight="bold">18.1 µs · 28% faster than vtprotobuf (7 allocs)</text>
+<text x="28.0" y="788.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">protobuf-fast preserves 100% Proto3 UTF-8 &amp; Reset() with zero per-message codegen. Raw: results/protobuf-fast.txt.</text>
 <text x="1072.0" y="788.0" text-anchor="end" font-size="10" fill="#9ca3af" font-weight="normal">Raspberry Pi 4 Model B Rev 1.4 · go1.27.4  linux/arm64, 4 CPUs</text>
 </svg>
