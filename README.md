@@ -2,7 +2,7 @@
 
 Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, unmarshal, round-trip, read-modify-write, field reads), **memory** (heap allocations, bytes/op), **L1i/L2 cache scaling**, and **wire size** (raw + gzip) — across **all major approaches** on **5 realistic payloads** (155 B event to 134 KB batch).
 
-> **Reference machine:** Raspberry Pi 4 Model B (4× Arm Cortex-A72), Go 1.27.4, `linux/arm64` (key Protobuf ratios independently verified on GCP `e2-micro` Xeon `x86_64`). Absolute latencies scale down on server CPUs; the *ratios* are the finding. Full tables: [RESULTS.md](RESULTS.md) · Raw output: [results/bench.txt](results/bench.txt), [results/protobuf-fast.txt](results/protobuf-fast.txt), [results/hyperpb-rw.txt](results/hyperpb-rw.txt), [results/arena.txt](results/arena.txt).
+> **Reference machine:** Raspberry Pi 4 Model B (4× Arm Cortex-A72), Go 1.27.4, `linux/arm64` (key Protobuf ratios independently verified on GCP `e2-micro` Xeon `x86_64`). Absolute latencies scale down on server CPUs; the *ratios* are the finding. Full tables: [RESULTS.md](RESULTS.md) · Raw output: [results/bench.txt](results/bench.txt), [results/protobuf-fast.txt](results/protobuf-fast.txt), [results/hyperpb-rw.txt](results/hyperpb-rw.txt), [results/icache-all.txt](results/icache-all.txt), [results/arena.txt](results/arena.txt).
 
 ---
 
@@ -106,6 +106,32 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 
 ---
 
+## L1i / L2 Cache Thrashing Across All 11 Libraries (`N = 1 → 512` Distinct Types)
+
+Single-type microbenchmarks hide instruction-cache and per-type-metadata scaling. In [`icache/`](icache/), we generate **512 distinct message types** (`Msg000`–`Msg511`, 12 identical fields including `map<string,string>` & `[]string`) across isolated `pb` (`protoc-gen-go` + `vtprotobuf`), `model` (plain structs), and `easymodel` (`easyjson`) packages, warm every codec's caches, and randomly cycle `N = 1, 8, 16, 32, 64, 128, 256, 512` types on 1 core (Pi 4 Cortex-A72: **48 KiB L1i**, **1 MiB L2**):
+
+![L1i / L2 Cache Thrashing Across All 11 Go JSON & Protobuf Libraries](charts/icache-all.svg?v=1)
+
+| Library (1 core, ns/op) | Marshal `N = 1` | Marshal `N = 512` | Marshal 512/1× | Unmarshal `N = 1` | Unmarshal `N = 512` | Unmarshal 512/1× |
+|---|--:|--:|--:|--:|--:|--:|
+| **`hyperpb-rw-append` / `hp-arena`** *(0 allocs)* | **1,051** | **1,986** | 1.89× | **1,405** | **1,916** | 1.36× |
+| **`protobuf-fast`** *(drop-in VM, 44 KiB `.text`)* | 1,623 | **2,998** | 1.85× | 4,304 | **6,343** | 1.47× |
+| **`hyperpb-rw` / `hyperpb`** *(fresh alloc VM)* | 1,686 | **3,167** | 1.88× | 6,930 | 7,951 | **1.15×** |
+| `goccy` *(JSON, per-type bytecode)* | 3,041 | 5,571 | 1.83× | 5,798 | 12,393 | **2.14×** |
+| `segmentio` *(JSON)* | 3,700 | 6,027 | 1.63× | 19,865 | 20,944 | 1.05× |
+| `vtprotobuf` *(Protobuf codegen, 5.1 MiB `.text`)* | 1,640 | **6,739** | **4.11×** | 4,498 | **10,362** | **2.30×** |
+| `sonic` *(JSON)* | 6,274 | 7,349 | 1.17× | 7,591 | 10,076 | 1.33× |
+| `protobuf` *(official v1.36.12)* | 6,905 | 8,282 | 1.20× | 9,109 | 14,030 | 1.54× |
+| `easyjson` *(JSON codegen, 2.6 MB src)* | 6,390 | 8,579 | 1.34× | 7,389 | 11,957 | **1.62×** |
+| `jsonv2` *(JSON stdlib v2)* | 6,781 | 8,912 | 1.31× | 10,997 | 14,863 | 1.35× |
+| `stdjson` *(JSON stdlib)* | 7,422 | 9,741 | 1.31× | 13,710 | 16,535 | 1.21× |
+
+- **Two JSON libraries overtake `vtprotobuf` codegen on Marshal at `N = 512`:** `vtprotobuf` explodes **4.1×** (`1.64 → 6.74 µs`) as its 5.1 MiB generated `.text` overflows L1i and L2 — falling behind **both `goccy` (5.57 µs) and `segmentio` (6.03 µs)** JSON!
+- **`sonic` JSON overtakes both `vtprotobuf` and `goccy` on Unmarshal at `N = 512`:** `vtprotobuf` climbs **2.30×** (`4.50 → 10.36 µs`), and `goccy`'s per-type compiled decoder state climbs **2.14×** (`5.80 → 12.39 µs`), letting `sonic` (`10.08 µs`) pass both!
+- **`O(1)` Protobuf VMs stay immune:** at `N = 512`, `hyperpb-rw-append` (**1.99 µs**, 3.4× vs `vtproto`), `protobuf-fast` (**3.00 µs**, 2.25× vs `vtproto`), and `hyperpb-arena` (**1.92 µs**, 5.4× vs `vtproto`) stay fast across all 512 types.
+
+---
+
 ## Protobuf Deep Dive: Codegen vs Table-Driven VMs vs Custom Arenas
 
 ### 1. Drop-in Go Structs & the L1i Cache Cliff (`protobuf-fast` vs `vtprotobuf`)
@@ -191,6 +217,10 @@ go test ./bench/ -run TestWireSizes -v                          # wire sizes (ra
   ```bash
   go test -tags=hyperpbrw ./bench -run=^$ -bench=BenchmarkHyperPBRW -benchmem -benchtime=500ms -count=3
   ```
+- **Reproduce `icache/` (512-type L1i thrashing across all 11 libraries):**
+  ```bash
+  cd icache && go run ./cmd/gen && go test -run=^$ -bench=. -benchmem -benchtime=350ms -cpu=1 .
+  ```
 - **Reproduce `GOEXPERIMENT=arenas`:** `./arena/setup.sh && make arena-bench`.
 - **Fairness notes:** JSON uses numeric enums and `int64` epoch-ms (conservative in JSON's favour); `Telemetry` floats are rounded to 3 decimals; `easyjson` runs on an isolated model (`internal/easymodel`) so its `MarshalJSON` methods don't hijack other JSON codecs; in-memory `[]byte` only (no sockets/gRPC framing); `sonic`/`segmentio` vary by CPU arch — always re-run on your deployment hardware.
 
@@ -206,7 +236,8 @@ internal/codecs/           shared scenario x codec registry (+ -tags=hyperpbrw T
 bench/                     native benchmarks + correctness/interop/wire-size tests
 cmd/report/                calibrated runner that emits RESULTS.md
 cmd/charts/                pure-Go SVG chart generator (charts/*.svg)
-results/                   raw go test -bench outputs (bench, protobuf-fast, hyperpb-rw, arena)
+results/                   raw go test -bench outputs (bench, protobuf-fast, hyperpb-rw, icache-all, arena)
+icache/                    512-distinct-type L1i/L2 cache-thrashing benchmark suite across all 11 libs
 arena/                     GOEXPERIMENT=arenas submodule
 ```
 

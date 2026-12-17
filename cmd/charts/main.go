@@ -170,6 +170,29 @@ func (s *svg) line(x1, y1, x2, y2 float64, stroke string, width float64, dash bo
 	fmt.Fprintf(&s.b, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="%.1f"%s/>`+"\n", x1, y1, x2, y2, stroke, width, d)
 }
 
+func (s *svg) polyline(pts [][2]float64, stroke string, width float64, dash string) {
+	var b strings.Builder
+	for i, p := range pts {
+		if i > 0 {
+			b.WriteByte(' ')
+		}
+		fmt.Fprintf(&b, "%.1f,%.1f", p[0], p[1])
+	}
+	d := ""
+	if dash != "" {
+		d = fmt.Sprintf(` stroke-dasharray="%s"`, dash)
+	}
+	fmt.Fprintf(&s.b, `<polyline fill="none" stroke="%s" stroke-width="%.1f" stroke-linejoin="round" stroke-linecap="round"%s points="%s"/>`+"\n", stroke, width, d, b.String())
+}
+
+func (s *svg) circle(cx, cy, r float64, fill string) {
+	fmt.Fprintf(&s.b, `<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s"/>`+"\n", cx, cy, r, fill)
+}
+
+func (s *svg) rectAlpha(x, y, w, h float64, fill string, opacity float64) {
+	fmt.Fprintf(&s.b, `<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" fill-opacity="%.2f"/>`+"\n", x, y, w, h, fill, opacity)
+}
+
 // anchor: start|middle|end
 func (s *svg) text(x, y float64, str, anchor string, size float64, fill string, bold bool) {
 	w := "normal"
@@ -507,7 +530,7 @@ func parseArena(path string) map[string]benchVal {
 	if err != nil {
 		return nil
 	}
-	re := regexp.MustCompile(`^Benchmark(\S+)-\d+\s+\d+\s+([\d.]+) ns/op.*?([\d.]+) B/op\s+([\d.]+) allocs/op`)
+	re := regexp.MustCompile(`^Benchmark(\S+?)(?:-\d+)?\s+\d+\s+([\d.]+) ns/op.*?([\d.]+) B/op\s+([\d.]+) allocs/op`)
 	out := map[string]benchVal{}
 	for _, line := range strings.Split(string(raw), "\n") {
 		m := re.FindStringSubmatch(line)
@@ -1074,6 +1097,247 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 	return s.done(path)
 }
 
+// chartICacheAll plots L1i/L2 cache thrashing across ALL 11 Go JSON and Protobuf
+// libraries as the working set grows from N = 1 to 512 distinct message types.
+func chartICacheAll(machine, path string, ic map[string]benchVal) error {
+	if len(ic) == 0 {
+		return nil
+	}
+	const W, H = 1220, 770
+	s := newSVG(W, H, "L1i / L2 Cache Thrashing Across All 11 Go JSON and Protobuf Libraries")
+	header(s, W, "L1i / L2 Cache Thrashing Across All 11 Go JSON & Protobuf Libraries (N = 1 → 512 Types)",
+		"Randomly cycling 1–512 distinct message types on 1 core (Pi 4 Cortex-A72: 48 KiB L1i, 1 MiB L2) · lower is better")
+
+	// Top legend strip explaining line styles
+	s.line(28, 75, 56, 75, "#0d9488", 2.8, false)
+	s.text(63, 79, "Solid lines = Protobuf runtimes (official, vtprotobuf codegen, protobuf-fast VM, hyperpb-rw)", "start", 10, "#334155", true)
+	s.polyline([][2]float64{{620, 75}, {648, 75}}, "#2563eb", 2.0, "5,3")
+	s.text(655, 79, "Dashed lines = JSON codecs (stdjson, jsonv2, goccy, sonic, segmentio, easyjson codegen)", "start", 10, "#334155", false)
+
+	nsList := []int{1, 8, 16, 32, 64, 128, 256, 512}
+	type seriesSpec struct {
+		key, label, col string
+		width           float64
+		dash            string
+		bold            bool
+		showDots        bool
+	}
+
+	marshalSpecs := []seriesSpec{
+		{"hyperpb-rw-append", "rw-append", "#c026d3", 2.8, "", true, true},
+		{"protobuf-fast", "pb-fast", "#0d9488", 2.8, "", true, true},
+		{"hyperpb-rw", "hyperpb-rw", "#7c3aed", 2.4, "", true, true},
+		{"goccy", "goccy", "#2563eb", 2.2, "5,3", true, false},
+		{"segmentio", "segmentio", "#0284c7", 1.8, "5,3", false, false},
+		{"vtprotobuf", "vtproto", "#dc2626", 3.0, "", true, true},
+		{"sonic", "sonic", "#0891b2", 1.8, "5,3", false, false},
+		{"protobuf", "official", "#ea580c", 2.0, "", false, false},
+		{"easyjson", "easyjson", "#d97706", 1.9, "5,3", false, false},
+		{"jsonv2", "jsonv2", "#64748b", 1.6, "5,3", false, false},
+		{"stdjson", "stdjson", "#94a3b8", 1.6, "5,3", false, false},
+	}
+
+	unmarshalSpecs := []seriesSpec{
+		{"hyperpb-arena", "hp-arena", "#c026d3", 2.8, "", true, true},
+		{"protobuf-fast", "pb-fast", "#0d9488", 2.8, "", true, true},
+		{"hyperpb", "hyperpb", "#7c3aed", 2.4, "", true, true},
+		{"sonic", "sonic", "#0891b2", 2.2, "5,3", true, false},
+		{"vtprotobuf", "vtproto", "#dc2626", 3.0, "", true, true},
+		{"easyjson", "easyjson", "#d97706", 1.9, "5,3", false, false},
+		{"goccy", "goccy", "#2563eb", 2.2, "5,3", true, false},
+		{"protobuf", "official", "#ea580c", 2.0, "", false, false},
+		{"jsonv2", "jsonv2", "#64748b", 1.6, "5,3", false, false},
+		{"stdjson", "stdjson", "#94a3b8", 1.6, "5,3", false, false},
+		{"segmentio", "segmentio", "#0284c7", 1.7, "5,3", false, false},
+	}
+
+	drawPanel := func(x0, y0, pw, ph float64, op, title, badge string, maxY float64, yTicks []float64, specs []seriesSpec) {
+		s.rectStroke(x0, y0, pw, ph, "#f8fafc", "#e2e8f0", 1, 8)
+		s.text(x0+16, y0+22, title, "start", 12.5, "#111827", true)
+		s.text(x0+pw-16, y0+22, badge, "end", 10, "#dc2626", true)
+		s.line(x0+16, y0+32, x0+pw-16, y0+32, "#e2e8f0", 1, false)
+
+		px0, px1 := x0+56, x0+406 // plot width = 350 -> 7 intervals * 50px
+		py0, py1 := y0+58, y0+ph-38
+		xAt := func(i int) float64 { return px0 + float64(i)*((px1-px0)/float64(len(nsList)-1)) }
+		yAt := func(ns float64) float64 {
+			v := math.Min(ns, maxY)
+			return py1 - (v/maxY)*(py1-py0)
+		}
+
+		// Shaded cache-overflow zones: L1i (>48 KiB at N>=16) and L2 (>1 MiB at N>=256)
+		s.rectAlpha(xAt(2), py0, xAt(6)-xAt(2), py1-py0, "#fef3c7", 0.50)
+		s.rectAlpha(xAt(6), py0, xAt(7)-xAt(6), py1-py0, "#fee2e2", 0.65)
+		s.text((xAt(2)+xAt(6))/2, py0-7, "> 48 KiB L1i", "middle", 9, "#b45309", true)
+		s.text((xAt(6)+xAt(7))/2, py0-7, "> L2", "middle", 9, "#b91c1c", true)
+
+		// Gridlines
+		for _, yt := range yTicks {
+			yy := yAt(yt)
+			s.line(px0, yy, px1, yy, "#e2e8f0", 1, yt > 0)
+			lbl := "0"
+			if yt > 0 {
+				lbl = fmt.Sprintf("%.0f µs", yt/1000)
+			}
+			s.text(px0-7, yy+3.5, lbl, "end", 9.5, "#64748b", false)
+		}
+		for i, n := range nsList {
+			xx := xAt(i)
+			s.line(xx, py0, xx, py1, "#e2e8f0", 0.8, true)
+			s.text(xx, py1+14, strconv.Itoa(n), "middle", 9.5, "#475569", n == 1 || n == 256 || n == 512)
+		}
+		s.text((px0+px1)/2, py1+30, "Distinct message types in working set (N)", "middle", 9.5, "#64748b", false)
+
+		type endLbl struct {
+			sp   seriesSpec
+			yRaw float64
+			y    float64
+			ns1  float64
+			ns512 float64
+		}
+		var labels []endLbl
+
+		// Draw curves (JSON dashed first, Protobuf solid on top)
+		for pass := range 2 {
+			for _, sp := range specs {
+				isJSON := sp.dash != ""
+				if (pass == 0 && !isJSON) || (pass == 1 && isJSON) {
+					continue
+				}
+				var pts [][2]float64
+				var ns1, ns512 float64
+				for i, n := range nsList {
+					k := fmt.Sprintf("ICache%s/N=%03d/%s", op, n, sp.key)
+					v, ok := ic[k]
+					if !ok || v.ns == 0 {
+						continue
+					}
+					if n == 1 {
+						ns1 = v.ns
+					}
+					if n == 512 {
+						ns512 = v.ns
+					}
+					pts = append(pts, [2]float64{xAt(i), yAt(v.ns)})
+				}
+				if len(pts) < 2 {
+					continue
+				}
+				s.polyline(pts, sp.col, sp.width, sp.dash)
+				if sp.showDots {
+					for _, p := range pts {
+						s.circle(p[0], p[1], 2.7, sp.col)
+					}
+				}
+				lastY := pts[len(pts)-1][1]
+				labels = append(labels, endLbl{sp: sp, yRaw: lastY, y: lastY, ns1: ns1, ns512: ns512})
+			}
+		}
+
+		// Anti-collision relaxation for right-side end labels (minGap = 15px)
+		sort.Slice(labels, func(i, j int) bool { return labels[i].yRaw < labels[j].yRaw })
+		const minGap = 15.0
+		for i := 1; i < len(labels); i++ {
+			if labels[i].y < labels[i-1].y+minGap {
+				labels[i].y = labels[i-1].y + minGap
+			}
+		}
+		if len(labels) > 0 && labels[len(labels)-1].y > py1-2 {
+			labels[len(labels)-1].y = py1 - 2
+			for i := len(labels) - 2; i >= 0; i-- {
+				if labels[i].y > labels[i+1].y-minGap {
+					labels[i].y = labels[i+1].y - minGap
+				}
+			}
+		}
+		for _, lb := range labels {
+			s.line(px1+2, lb.yRaw, px1+10, lb.y, lb.sp.col, 1.0, false)
+			ratio := ""
+			if lb.sp.key == "vtprotobuf" || (op == "Unmarshal" && lb.sp.key == "goccy") {
+				ratio = fmt.Sprintf(" (%.1f×)", lb.ns512/lb.ns1)
+			}
+			txt := fmt.Sprintf("%s %s%s", lb.sp.label, humanNs(lb.ns512), ratio)
+			s.text(px1+13, lb.y+3.2, txt, "start", 9.3, lb.sp.col, lb.sp.bold)
+		}
+	}
+
+	drawPanel(28, 92, 574, 442, "Marshal", "1. Marshal (N = 1 → 512 Types)", "vtproto 4.1× cliff · goccy & segmentio beat it!", 10500, []float64{0, 2000, 4000, 6000, 8000, 10000}, marshalSpecs)
+	drawPanel(618, 92, 574, 442, "Unmarshal", "2. Unmarshal (N = 1 → 512 Types)", "vtproto 2.3× & goccy 2.1× cliffs!", 22000, []float64{0, 5000, 10000, 15000, 20000}, unmarshalSpecs)
+
+	// Bottom Panel 3: Penalty multiplier comparison + Key Crossovers
+	const bX, bY, bW, bH = 28.0, 548.0, 1164.0, 180.0
+	s.rectStroke(bX, bY, bW, bH, "#f8fafc", "#e2e8f0", 1, 8)
+	s.text(bX+16, bY+22, "3. Cache-Thrashing Penalty (N = 512 ÷ N = 1 Latency Multiplier) & Headline Crossovers", "start", 12.5, "#111827", true)
+	s.line(bX+16, bY+32, bX+bW-16, bY+32, "#e2e8f0", 1, false)
+
+	type penItem struct {
+		op, key, label, col string
+		bold                bool
+	}
+	mPen := []penItem{
+		{"Marshal", "vtprotobuf", "vtproto (codegen)", "#dc2626", true},
+		{"Marshal", "hyperpb-rw-append", "rw-append (VM)", "#c026d3", false},
+		{"Marshal", "protobuf-fast", "pb-fast (VM)", "#0d9488", false},
+		{"Marshal", "goccy", "goccy (JSON)", "#2563eb", false},
+		{"Marshal", "easyjson", "easyjson (codegen)", "#d97706", false},
+		{"Marshal", "sonic", "sonic (JSON)", "#0891b2", false},
+	}
+	uPen := []penItem{
+		{"Unmarshal", "vtprotobuf", "vtproto (codegen)", "#dc2626", true},
+		{"Unmarshal", "goccy", "goccy (JSON)", "#2563eb", true},
+		{"Unmarshal", "easyjson", "easyjson (codegen)", "#d97706", false},
+		{"Unmarshal", "protobuf-fast", "pb-fast (VM)", "#0d9488", false},
+		{"Unmarshal", "hyperpb-arena", "hp-arena (VM)", "#c026d3", false},
+		{"Unmarshal", "hyperpb", "hyperpb (VM)", "#7c3aed", false},
+	}
+
+	drawPenCol := func(cx float64, head string, items []penItem, maxMult float64) {
+		s.text(cx, bY+49, head, "start", 10.5, "#0f172a", true)
+		bx0 := cx + 114
+		barMaxW := 152.0
+		for i, it := range items {
+			by := bY + 58 + float64(i)*19.0
+			v1 := ic[fmt.Sprintf("ICache%s/N=001/%s", it.op, it.key)].ns
+			v512 := ic[fmt.Sprintf("ICache%s/N=512/%s", it.op, it.key)].ns
+			if v1 == 0 || v512 == 0 {
+				continue
+			}
+			mult := v512 / v1
+			s.text(bx0-7, by+10, it.label, "end", 9.3, "#475569", it.bold)
+			bw := math.Max((mult/maxMult)*barMaxW, 4)
+			s.rect(bx0, by, bw, 12.5, it.col, 2.5)
+			s.text(bx0+bw+6, by+10, fmt.Sprintf("%.2f× (%s)", mult, humanNs(v512)), "start", 9.2, "#1e293b", it.bold)
+		}
+	}
+
+	drawPenCol(bX+16, "Marshal Slowdown (512 vs 1 type)", mPen, 4.4)
+	drawPenCol(bX+382, "Unmarshal Slowdown (512 vs 1 type)", uPen, 2.6)
+
+	// Right-side Key Crossovers callout box
+	cX := bX + 754
+	cW := bW - 770
+	s.rectStroke(cX, bY+42, cW, bH-54, "#eff6ff", "#bfdbfe", 1, 6)
+	s.text(cX+14, bY+61, "Headline Crossovers at N = 512 Types", "start", 11, "#1e3a8a", true)
+	notes := []struct {
+		t, col string
+		bold   bool
+	}{
+		{"• Marshal: vtprotobuf (6.74 µs) falls 4.1× — overtaken by", "#b91c1c", true},
+		{"  BOTH goccy (5.57 µs) & segmentio (6.03 µs) JSON!", "#b91c1c", true},
+		{"• Marshal: O(1) VMs dominate — rw-append 1.99 µs (3.4×),", "#0f766e", false},
+		{"  pb-fast 3.00 µs (2.3×), hyperpb-rw 3.17 µs (2.1×).", "#0f766e", false},
+		{"• Unmarshal: sonic JSON (10.08 µs) overtakes vtproto", "#1e3a8a", false},
+		{"  (10.36 µs) AND goccy (12.39 µs, 2.1× bytecode cliff)!", "#1e3a8a", false},
+		{"• Unmarshal: hp-arena (1.92 µs, 0 allocs) is 5.4× vs vtproto.", "#7e22ce", true},
+	}
+	for i, n := range notes {
+		s.text(cX+14, bY+80+float64(i)*14.5, n.t, "start", 9.3, n.col, n.bold)
+	}
+
+	footer(s, W, float64(H), "512 distinct types (icache/, -cpu=1); vtprotobuf ~5.1 MiB .text, easyjson ~2.6 MB src, pb-fast 44 KiB VM. Raw: results/icache-all.txt.", machine)
+	return s.done(path)
+}
+
 func maxFloat(vals []float64) float64 {
 	m := 0.0
 	for _, v := range vals {
@@ -1090,6 +1354,7 @@ func main() {
 	arenaPath := flag.String("arena", "results/arena.txt", "arena benchmark output (optional)")
 	fastPath := flag.String("fast", "results/protobuf-fast.txt", "zero-codegen protobuf fork benchmark output (optional)")
 	hyperRWPath := flag.String("hyperrw", "results/hyperpb-rw.txt", "hyperpb-rw fork benchmark output (optional)")
+	icachePath := flag.String("icache", "results/icache-all.txt", "512-type L1i cache thrashing benchmark output (optional)")
 	flag.Parse()
 
 	sc, machine, err := parseResults(*in)
@@ -1098,6 +1363,7 @@ func main() {
 	fastData := parseArena(*fastPath)
 	mergeFast(sc, fastData)
 	hyperRWData := parseArena(*hyperRWPath)
+	icacheData := parseArena(*icachePath)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -1117,6 +1383,7 @@ func main() {
 		{"unmarshal-allocs.svg", chartUnmarshalAllocs},
 		{"unmarshal-hyperpb.svg", chartUnmarshalHyperPB},
 		{"hyperpb-rw.svg", func(sc []*scenario, m, p string) error { return chartHyperPBRW(sc, m, p, hyperRWData) }},
+		{"icache-all.svg", func(_ []*scenario, m, p string) error { return chartICacheAll(m, p, icacheData) }},
 		{"protobuf-fast.svg", chartProtobufFast},
 		{"arena.svg", func(sc []*scenario, m, p string) error { return chartArena(sc, m, p, arenaData) }},
 	}
