@@ -56,7 +56,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 
 ## Overall Comparison: All Solutions Side-by-Side
 
-![Round-trip speedup vs stdlib JSON](charts/speedup.svg?v=7)
+![Round-trip speedup vs stdlib JSON](charts/speedup.svg?v=8)
 
 ### Round-Trip Latency (Marshal + Unmarshal, ns/op — lower is better)
 

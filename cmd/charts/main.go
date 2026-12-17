@@ -422,11 +422,14 @@ func parseHex(h string) [3]int {
 // chartSpeedup: heatmap of round-trip speedup vs stdlib JSON.
 func chartSpeedup(sc []*scenario, machine, path string) error {
 	const W = 1100
-	left, top := 262.0, 118.0
-	cellW := (1055 - left) / float64(len(sc))
+	left, top := 290.0, 118.0
+	cellW := (1065 - left) / float64(len(sc))
 	cellH := 33.0
 	var order []string
 	for _, c := range codecOrder {
+		if c == "protobuf-arena" {
+			continue // shown in dedicated charts/arena.svg counterfactual
+		}
 		if sc[0].byCodec[c].rt > 0 {
 			order = append(order, c)
 		}
@@ -434,7 +437,7 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 	H := int(top + cellH*float64(len(order)) + 78)
 	s := newSVG(W, H, "Round-trip speedup vs stdlib JSON")
 	header(s, W, "Round-trip speedup vs stdlib JSON (higher is better)",
-		"1.0× = same as encoding/json · green = faster · orange = slower · log-scaled · includes protobuf-fast & hyperpb-rw")
+		"1.0× = encoding/json · green = faster · orange = slower · log-scaled · includes tillknuesting/protobuf-go & tillknuesting/hyperpb-go")
 	for j, scen := range sc {
 		s.text(left+float64(j)*cellW+cellW/2, top-10, scen.name, "middle", 12.5, "#111827", true)
 	}
@@ -444,22 +447,21 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 	}
 	for i, c := range order {
 		y := top + float64(i)*cellH
-		s.rect(left-234, y+cellH/2-6, 12, 12, colors[c], 2)
+		s.rect(left-262, y+cellH/2-6, 12, 12, colors[c], 2)
 		label := map[string]string{
-			"protobuf-arena":   "ARENA (EXP.)",
-			"protobuf-fast":    "protobuf-fast (drop-in VM)",
-			"hyperpb-rw":       "hyperpb-rw (fresh alloc)",
-			"hyperpb-rw-arena": "hyperpb-rw (arena, 0 alloc)",
+			"protobuf-fast":    "tillknuesting/protobuf-go",
+			"hyperpb-rw":       "tillknuesting/hyperpb-go (fresh)",
+			"hyperpb-rw-arena": "tillknuesting/hyperpb-go (0 alloc)",
 		}[c]
 		if label == "" {
 			label = c
 		}
-		isHi := strings.Contains(c, "arena") || c == "protobuf-fast" || strings.HasPrefix(c, "hyperpb")
+		isHi := c == "protobuf-fast" || strings.HasPrefix(c, "hyperpb")
 		labFill := "#111827"
 		if isHi {
 			labFill = colors[c]
 		}
-		s.text(left-216, y+cellH/2+4, label, "start", 11.5, labFill, c == "vtprotobuf" || isHi)
+		s.text(left-244, y+cellH/2+4, label, "start", 11.2, labFill, c == "vtprotobuf" || isHi)
 		for j, scen := range sc {
 			x := stdjsonRT[scen.name] / scen.byCodec[c].rt
 			cx := left + float64(j)*cellW
@@ -483,7 +485,7 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 		l := fmt.Sprintf("%g×", x)
 		s.text(x0+25, sy+26, l, "middle", 9.5, "#6b7280", false)
 	}
-	footer(s, W, float64(H), "protobuf-fast (drop-in VM): 4.5×–15× · hyperpb-rw (arena, 0 allocs, manual Free): 8.4×–33× vs stdlib JSON.", machine)
+	footer(s, W, float64(H), "tillknuesting/protobuf-go (drop-in VM): 4.5×–15× · tillknuesting/hyperpb-go (reused Shared, 0 allocs): 8.4×–33×.", machine)
 	return s.done(path)
 }
 
