@@ -900,7 +900,7 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 	const pBottom = 816.0
 	s.rectStroke(lX, pY, lW, lTopH, "#f8fafc", "#e2e8f0", 1, 8)
 	s.text(lX+16, pY+23, "1. Tier 1 Marshal (5 Payloads)", "start", 13, "#111827", true)
-	s.text(lX+lW-16, pY+23, "Zero codegen · 4.7×–13.1× vs v0.1.3", "end", 10.2, colHPRW, true)
+	s.text(lX+lW-16, pY+23, "Zero codegen · 4.4×–13.2× vs v0.1.3", "end", 10.2, colHPRW, true)
 	s.line(lX+16, pY+33, lX+lW-16, pY+33, "#e2e8f0", 1, false)
 
 	for i, scen := range sc {
@@ -942,7 +942,7 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 	const lBotH = pBottom - lBotY
 	s.rectStroke(lX, lBotY, lW, lBotH, "#f8fafc", "#e2e8f0", 1, 8)
 	s.text(lX+16, lBotY+22, "4. Tier 3 FieldRead (6 Fields + 1 Map Lookup)", "start", 12.5, "#111827", true)
-	s.text(lX+lW-16, lBotY+22, "6.7×–7.8× vs protoreflect", "end", 10.2, colTier3, true)
+	s.text(lX+lW-16, lBotY+22, "6.4×–7.6× vs protoreflect", "end", 10.2, colTier3, true)
 	s.line(lX+16, lBotY+32, lX+lW-16, lBotY+32, "#e2e8f0", 1, false)
 
 	frScens := []string{"SmallEvent", "LogEntry"}

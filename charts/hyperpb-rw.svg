@@ -19,10 +19,10 @@
 <text x="704.6" y="78.0" text-anchor="start" font-size="10" fill="#334155" font-weight="bold">Tier 3 Typed (0 alloc)</text>
 <rect x="28.0" y="94.0" width="548.0" height="532.0" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0" rx="8.0"/>
 <text x="44.0" y="117.0" text-anchor="start" font-size="13" fill="#111827" font-weight="bold">1. Tier 1 Marshal (5 Payloads)</text>
-<text x="560.0" y="117.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">Zero codegen · 4.7×–13.1× vs v0.1.3</text>
+<text x="560.0" y="117.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">Zero codegen · 4.4×–13.2× vs v0.1.3</text>
 <line x1="44.0" y1="127.0" x2="560.0" y2="127.0" stroke="#e2e8f0" stroke-width="1.0"/>
 <text x="44.0" y="147.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">SmallEvent (155 B)</text>
-<text x="560.0" y="147.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">6.1× vs v0.1.3 · 7.7× append</text>
+<text x="560.0" y="147.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">5.9× vs v0.1.3 · 7.6× append</text>
 <text x="126.0" y="163.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">v0.1.3 fallback</text>
 <rect x="134.0" y="153.0" width="272.0" height="12.5" fill="#94a3b8" rx="2.5"/>
 <text x="413.0" y="163.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">6.42 µs</text>
@@ -30,13 +30,13 @@
 <rect x="134.0" y="170.0" width="53.8" height="12.5" fill="#3d9970" rx="2.5"/>
 <text x="194.8" y="180.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">1.27 µs (codegen)</text>
 <text x="126.0" y="197.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">hyperpb-rw</text>
-<rect x="134.0" y="187.0" width="44.6" height="12.5" fill="#7c3aed" rx="2.5"/>
-<text x="185.6" y="197.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">1.05 µs (1 alloc)</text>
+<rect x="134.0" y="187.0" width="46.2" height="12.5" fill="#7c3aed" rx="2.5"/>
+<text x="187.2" y="197.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">1.09 µs (1 alloc)</text>
 <text x="126.0" y="214.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-append</text>
-<rect x="134.0" y="204.0" width="35.2" height="12.5" fill="#c026d3" rx="2.5"/>
-<text x="176.2" y="214.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">830 ns (0 allocs)</text>
+<rect x="134.0" y="204.0" width="35.6" height="12.5" fill="#c026d3" rx="2.5"/>
+<text x="176.6" y="214.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">840 ns (0 allocs)</text>
 <text x="44.0" y="243.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">MediumOrder (481 B)</text>
-<text x="560.0" y="243.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">6.4× vs v0.1.3 · 8.2× append</text>
+<text x="560.0" y="243.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">6.0× vs v0.1.3 · 7.9× append</text>
 <text x="126.0" y="259.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">v0.1.3 fallback</text>
 <rect x="134.0" y="249.0" width="272.0" height="12.5" fill="#94a3b8" rx="2.5"/>
 <text x="413.0" y="259.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">22.5 µs</text>
@@ -44,13 +44,13 @@
 <rect x="134.0" y="266.0" width="36.7" height="12.5" fill="#3d9970" rx="2.5"/>
 <text x="177.7" y="276.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">3.04 µs (codegen)</text>
 <text x="126.0" y="293.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">hyperpb-rw</text>
-<rect x="134.0" y="283.0" width="42.8" height="12.5" fill="#7c3aed" rx="2.5"/>
-<text x="183.8" y="293.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">3.55 µs (1 alloc)</text>
+<rect x="134.0" y="283.0" width="45.1" height="12.5" fill="#7c3aed" rx="2.5"/>
+<text x="186.1" y="293.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">3.74 µs (1 alloc)</text>
 <text x="126.0" y="310.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-append</text>
-<rect x="134.0" y="300.0" width="33.1" height="12.5" fill="#c026d3" rx="2.5"/>
-<text x="174.1" y="310.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">2.75 µs (0 allocs)</text>
+<rect x="134.0" y="300.0" width="34.5" height="12.5" fill="#c026d3" rx="2.5"/>
+<text x="175.5" y="310.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">2.86 µs (0 allocs)</text>
 <text x="44.0" y="339.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">LargeBatch (78.8 KB)</text>
-<text x="560.0" y="339.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">8.6× vs v0.1.3 · 9.8× append</text>
+<text x="560.0" y="339.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">9.0× vs v0.1.3 · 10.1× append</text>
 <text x="126.0" y="355.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">v0.1.3 fallback</text>
 <rect x="134.0" y="345.0" width="272.0" height="12.5" fill="#94a3b8" rx="2.5"/>
 <text x="413.0" y="355.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">4.25 ms</text>
@@ -58,13 +58,13 @@
 <rect x="134.0" y="362.0" width="32.0" height="12.5" fill="#3d9970" rx="2.5"/>
 <text x="173.0" y="372.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">500 µs (codegen)</text>
 <text x="126.0" y="389.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">hyperpb-rw</text>
-<rect x="134.0" y="379.0" width="31.7" height="12.5" fill="#7c3aed" rx="2.5"/>
-<text x="172.7" y="389.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">496 µs (1 alloc)</text>
+<rect x="134.0" y="379.0" width="30.3" height="12.5" fill="#7c3aed" rx="2.5"/>
+<text x="171.3" y="389.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">474 µs (1 alloc)</text>
 <text x="126.0" y="406.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-append</text>
-<rect x="134.0" y="396.0" width="27.8" height="12.5" fill="#c026d3" rx="2.5"/>
-<text x="168.8" y="406.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">435 µs (0 allocs)</text>
+<rect x="134.0" y="396.0" width="27.0" height="12.5" fill="#c026d3" rx="2.5"/>
+<text x="168.0" y="406.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">423 µs (0 allocs)</text>
 <text x="44.0" y="435.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">Telemetry (36.0 KB)</text>
-<text x="560.0" y="435.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">8.6× vs v0.1.3 · 13.1× append</text>
+<text x="560.0" y="435.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">8.9× vs v0.1.3 · 13.2× append</text>
 <text x="126.0" y="451.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">v0.1.3 fallback</text>
 <rect x="134.0" y="441.0" width="272.0" height="12.5" fill="#94a3b8" rx="2.5"/>
 <text x="413.0" y="451.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">773 µs</text>
@@ -72,13 +72,13 @@
 <rect x="134.0" y="458.0" width="40.1" height="12.5" fill="#3d9970" rx="2.5"/>
 <text x="181.1" y="468.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">114 µs (codegen)</text>
 <text x="126.0" y="485.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">hyperpb-rw</text>
-<rect x="134.0" y="475.0" width="31.8" height="12.5" fill="#7c3aed" rx="2.5"/>
-<text x="172.8" y="485.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">90.4 µs (1 alloc)</text>
+<rect x="134.0" y="475.0" width="30.5" height="12.5" fill="#7c3aed" rx="2.5"/>
+<text x="171.5" y="485.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">86.8 µs (1 alloc)</text>
 <text x="126.0" y="502.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-append</text>
-<rect x="134.0" y="492.0" width="20.7" height="12.5" fill="#c026d3" rx="2.5"/>
-<text x="161.7" y="502.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">58.9 µs (0 allocs)</text>
+<rect x="134.0" y="492.0" width="20.6" height="12.5" fill="#c026d3" rx="2.5"/>
+<text x="161.6" y="502.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">58.5 µs (0 allocs)</text>
 <text x="44.0" y="531.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">LogEntry (1.77 KB)</text>
-<text x="560.0" y="531.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">4.7× vs v0.1.3 · 8.0× append</text>
+<text x="560.0" y="531.0" text-anchor="end" font-size="10" fill="#7c3aed" font-weight="bold">4.4× vs v0.1.3 · 7.8× append</text>
 <text x="126.0" y="547.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">v0.1.3 fallback</text>
 <rect x="134.0" y="537.0" width="272.0" height="12.5" fill="#94a3b8" rx="2.5"/>
 <text x="413.0" y="547.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">24.4 µs</text>
@@ -86,43 +86,43 @@
 <rect x="134.0" y="554.0" width="73.5" height="12.5" fill="#3d9970" rx="2.5"/>
 <text x="214.5" y="564.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">6.59 µs (codegen)</text>
 <text x="126.0" y="581.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">hyperpb-rw</text>
-<rect x="134.0" y="571.0" width="57.6" height="12.5" fill="#7c3aed" rx="2.5"/>
-<text x="198.6" y="581.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">5.17 µs (1 alloc)</text>
+<rect x="134.0" y="571.0" width="62.5" height="12.5" fill="#7c3aed" rx="2.5"/>
+<text x="203.5" y="581.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">5.61 µs (1 alloc)</text>
 <text x="126.0" y="598.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-append</text>
-<rect x="134.0" y="588.0" width="34.0" height="12.5" fill="#c026d3" rx="2.5"/>
-<text x="175.0" y="598.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">3.05 µs (0 allocs)</text>
+<rect x="134.0" y="588.0" width="34.9" height="12.5" fill="#c026d3" rx="2.5"/>
+<text x="175.9" y="598.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">3.13 µs (0 allocs)</text>
 <rect x="28.0" y="640.0" width="548.0" height="176.0" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0" rx="8.0"/>
 <text x="44.0" y="662.0" text-anchor="start" font-size="12" fill="#111827" font-weight="bold">4. Tier 3 FieldRead (6 Fields + 1 Map Lookup)</text>
-<text x="560.0" y="662.0" text-anchor="end" font-size="10" fill="#2563eb" font-weight="bold">6.7×–7.8× vs protoreflect</text>
+<text x="560.0" y="662.0" text-anchor="end" font-size="10" fill="#2563eb" font-weight="bold">6.4×–7.6× vs protoreflect</text>
 <line x1="44.0" y1="672.0" x2="560.0" y2="672.0" stroke="#e2e8f0" stroke-width="1.0"/>
 <text x="44.0" y="690.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">SmallEvent</text>
-<text x="560.0" y="690.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">Tier 3 6.7× faster than protoreflect (3 → 0 allocs)</text>
+<text x="560.0" y="690.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">Tier 3 6.4× faster than protoreflect (3 → 0 allocs)</text>
 <text x="126.0" y="704.5" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">protoreflect</text>
 <rect x="134.0" y="695.0" width="260.0" height="11.5" fill="#94a3b8" rx="2.5"/>
-<text x="401.0" y="704.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.28 µs (3 allocs · 64 B)</text>
+<text x="401.0" y="704.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.26 µs (3 allocs · 64 B)</text>
 <text x="126.0" y="720.0" text-anchor="end" font-size="9" fill="#475569" font-weight="bold">Tier 3 typed</text>
-<rect x="134.0" y="710.5" width="39.0" height="11.5" fill="#2563eb" rx="2.5"/>
-<text x="180.0" y="720.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">192 ns (0 allocs · 0 B)</text>
+<rect x="134.0" y="710.5" width="40.5" height="11.5" fill="#2563eb" rx="2.5"/>
+<text x="181.5" y="720.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">197 ns (0 allocs · 0 B)</text>
 <text x="126.0" y="735.5" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">Go struct</text>
-<rect x="134.0" y="726.0" width="9.2" height="11.5" fill="#0f172a" rx="2.5"/>
-<text x="150.2" y="735.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">45.3 ns (0 allocs · 0 B)</text>
+<rect x="134.0" y="726.0" width="9.3" height="11.5" fill="#0f172a" rx="2.5"/>
+<text x="150.3" y="735.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">45.1 ns (0 allocs · 0 B)</text>
 <text x="44.0" y="756.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">LogEntry</text>
-<text x="560.0" y="756.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">Tier 3 7.8× faster than protoreflect (3 → 0 allocs)</text>
+<text x="560.0" y="756.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">Tier 3 7.6× faster than protoreflect (3 → 0 allocs)</text>
 <text x="126.0" y="770.5" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">protoreflect</text>
 <rect x="134.0" y="761.0" width="260.0" height="11.5" fill="#94a3b8" rx="2.5"/>
-<text x="401.0" y="770.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.45 µs (3 allocs · 104 B)</text>
+<text x="401.0" y="770.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.43 µs (3 allocs · 104 B)</text>
 <text x="126.0" y="786.0" text-anchor="end" font-size="9" fill="#475569" font-weight="bold">Tier 3 typed</text>
-<rect x="134.0" y="776.5" width="33.5" height="11.5" fill="#2563eb" rx="2.5"/>
-<text x="174.5" y="786.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">187 ns (0 allocs · 0 B)</text>
+<rect x="134.0" y="776.5" width="34.1" height="11.5" fill="#2563eb" rx="2.5"/>
+<text x="175.1" y="786.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">188 ns (0 allocs · 0 B)</text>
 <text x="126.0" y="801.5" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">Go struct</text>
-<rect x="134.0" y="792.0" width="9.1" height="11.5" fill="#0f172a" rx="2.5"/>
-<text x="150.1" y="801.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">50.7 ns (0 allocs · 0 B)</text>
+<rect x="134.0" y="792.0" width="9.2" height="11.5" fill="#0f172a" rx="2.5"/>
+<text x="150.2" y="801.5" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">50.6 ns (0 allocs · 0 B)</text>
 <rect x="592.0" y="94.0" width="520.0" height="386.0" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0" rx="8.0"/>
 <text x="608.0" y="117.0" text-anchor="start" font-size="13" fill="#111827" font-weight="bold">2. Full RoundTrip: Marshal + Unmarshal</text>
 <text x="1096.0" y="117.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.6×–2.7× vs vtproto</text>
 <line x1="608.0" y1="127.0" x2="1096.0" y2="127.0" stroke="#e2e8f0" stroke-width="1.0"/>
 <text x="608.0" y="148.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">SmallEvent</text>
-<text x="1096.0" y="148.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.60× vs vtproto · 1.67× vs pb-fast</text>
+<text x="1096.0" y="148.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.59× vs vtproto · 1.65× vs pb-fast</text>
 <text x="670.0" y="163.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
 <rect x="678.0" y="153.0" width="258.1" height="12.0" fill="#3d9970" rx="2.5"/>
 <text x="943.1" y="163.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">3.61 µs</text>
@@ -130,10 +130,10 @@
 <rect x="678.0" y="168.5" width="268.0" height="12.0" fill="#0d9488" rx="2.5"/>
 <text x="953.0" y="178.5" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">3.75 µs</text>
 <text x="670.0" y="194.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-arena</text>
-<rect x="678.0" y="184.0" width="160.8" height="12.0" fill="#c026d3" rx="2.5"/>
-<text x="845.8" y="194.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">2.25 µs (0 allocs)</text>
+<rect x="678.0" y="184.0" width="162.1" height="12.0" fill="#c026d3" rx="2.5"/>
+<text x="847.1" y="194.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">2.27 µs (0 allocs)</text>
 <text x="608.0" y="214.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">MediumOrder</text>
-<text x="1096.0" y="214.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.88× vs vtproto · 1.79× vs pb-fast</text>
+<text x="1096.0" y="214.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.87× vs vtproto · 1.78× vs pb-fast</text>
 <text x="670.0" y="229.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
 <rect x="678.0" y="219.0" width="268.0" height="12.0" fill="#3d9970" rx="2.5"/>
 <text x="953.0" y="229.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">12.6 µs</text>
@@ -141,10 +141,10 @@
 <rect x="678.0" y="234.5" width="254.9" height="12.0" fill="#0d9488" rx="2.5"/>
 <text x="939.9" y="244.5" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">12.0 µs</text>
 <text x="670.0" y="260.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-arena</text>
-<rect x="678.0" y="250.0" width="142.6" height="12.0" fill="#c026d3" rx="2.5"/>
-<text x="827.6" y="260.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">6.69 µs (0 allocs)</text>
+<rect x="678.0" y="250.0" width="143.3" height="12.0" fill="#c026d3" rx="2.5"/>
+<text x="828.3" y="260.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">6.72 µs (0 allocs)</text>
 <text x="608.0" y="280.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">LargeBatch</text>
-<text x="1096.0" y="280.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.87× vs vtproto · 1.64× vs pb-fast</text>
+<text x="1096.0" y="280.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">1.93× vs vtproto · 1.69× vs pb-fast</text>
 <text x="670.0" y="295.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
 <rect x="678.0" y="285.0" width="268.0" height="12.0" fill="#3d9970" rx="2.5"/>
 <text x="953.0" y="295.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">1.73 ms</text>
@@ -152,10 +152,10 @@
 <rect x="678.0" y="300.5" width="234.2" height="12.0" fill="#0d9488" rx="2.5"/>
 <text x="919.2" y="310.5" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">1.51 ms</text>
 <text x="670.0" y="326.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-arena</text>
-<rect x="678.0" y="316.0" width="143.0" height="12.0" fill="#c026d3" rx="2.5"/>
-<text x="828.0" y="326.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">924 µs (0 allocs)</text>
+<rect x="678.0" y="316.0" width="138.5" height="12.0" fill="#c026d3" rx="2.5"/>
+<text x="823.5" y="326.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">895 µs (0 allocs)</text>
 <text x="608.0" y="346.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">Telemetry</text>
-<text x="1096.0" y="346.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">2.67× vs vtproto · 2.21× vs pb-fast</text>
+<text x="1096.0" y="346.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">2.68× vs vtproto · 2.21× vs pb-fast</text>
 <text x="670.0" y="361.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
 <rect x="678.0" y="351.0" width="268.0" height="12.0" fill="#3d9970" rx="2.5"/>
 <text x="953.0" y="361.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">249 µs</text>
@@ -163,10 +163,10 @@
 <rect x="678.0" y="366.5" width="221.2" height="12.0" fill="#0d9488" rx="2.5"/>
 <text x="906.2" y="376.5" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">206 µs</text>
 <text x="670.0" y="392.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-arena</text>
-<rect x="678.0" y="382.0" width="100.2" height="12.0" fill="#c026d3" rx="2.5"/>
-<text x="785.2" y="392.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">93.1 µs (0 allocs)</text>
+<rect x="678.0" y="382.0" width="99.9" height="12.0" fill="#c026d3" rx="2.5"/>
+<text x="784.9" y="392.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">92.8 µs (0 allocs)</text>
 <text x="608.0" y="412.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">LogEntry</text>
-<text x="1096.0" y="412.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">2.47× vs vtproto · 1.93× vs pb-fast</text>
+<text x="1096.0" y="412.0" text-anchor="end" font-size="10" fill="#c026d3" font-weight="bold">2.51× vs vtproto · 1.96× vs pb-fast</text>
 <text x="670.0" y="427.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
 <rect x="678.0" y="417.0" width="268.0" height="12.0" fill="#3d9970" rx="2.5"/>
 <text x="953.0" y="427.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">23.2 µs</text>
@@ -174,40 +174,40 @@
 <rect x="678.0" y="432.5" width="208.8" height="12.0" fill="#0d9488" rx="2.5"/>
 <text x="893.8" y="442.5" text-anchor="start" font-size="10" fill="#1e293b" font-weight="normal">18.1 µs</text>
 <text x="670.0" y="458.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">rw-arena</text>
-<rect x="678.0" y="448.0" width="108.4" height="12.0" fill="#c026d3" rx="2.5"/>
-<text x="793.4" y="458.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">9.38 µs (0 allocs)</text>
+<rect x="678.0" y="448.0" width="106.8" height="12.0" fill="#c026d3" rx="2.5"/>
+<text x="791.8" y="458.0" text-anchor="start" font-size="10" fill="#1e293b" font-weight="bold">9.25 µs (0 allocs)</text>
 <rect x="592.0" y="494.0" width="520.0" height="322.0" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0" rx="8.0"/>
 <text x="608.0" y="516.0" text-anchor="start" font-size="12" fill="#111827" font-weight="bold">3. Read-Modify-Write: Tier 2 vs Tier 3 Typed</text>
 <text x="1096.0" y="516.0" text-anchor="end" font-size="10" fill="#2563eb" font-weight="bold">0 allocs · beats vtproto</text>
 <line x1="608.0" y1="526.0" x2="1096.0" y2="526.0" stroke="#e2e8f0" stroke-width="1.0"/>
 <text x="608.0" y="546.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">SmallEvent</text>
-<text x="1096.0" y="546.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">mutate string + map upsert (3→4 keys) · Tier 3 1.31× vs vtproto</text>
+<text x="1096.0" y="546.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">mutate string + map upsert (3→4 keys) · Tier 3 1.25× vs vtproto</text>
 <text x="680.0" y="564.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">official</text>
 <rect x="688.0" y="553.0" width="230.0" height="14.5" fill="#e07b39" rx="2.5"/>
-<text x="925.0" y="564.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">13.3 µs (41 allocs · 1.26 KB)</text>
+<text x="925.0" y="564.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">12.8 µs (41 allocs · 1.26 KB)</text>
 <text x="680.0" y="586.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
-<rect x="688.0" y="575.0" width="59.0" height="14.5" fill="#3d9970" rx="2.5"/>
-<text x="754.0" y="586.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">3.40 µs (12 allocs · 664 B)</text>
+<rect x="688.0" y="575.0" width="58.3" height="14.5" fill="#3d9970" rx="2.5"/>
+<text x="753.3" y="586.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">3.23 µs (12 allocs · 664 B)</text>
 <text x="680.0" y="608.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">Tier 2 (refl)</text>
-<rect x="688.0" y="597.0" width="66.2" height="14.5" fill="#c026d3" rx="2.5"/>
-<text x="761.2" y="608.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">3.81 µs (1 allocs · 48 B)</text>
+<rect x="688.0" y="597.0" width="68.7" height="14.5" fill="#c026d3" rx="2.5"/>
+<text x="763.7" y="608.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">3.81 µs (1 allocs · 49 B)</text>
 <text x="680.0" y="630.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">Tier 3 (typed)</text>
-<rect x="688.0" y="619.0" width="45.1" height="14.5" fill="#2563eb" rx="2.5"/>
-<text x="740.1" y="630.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">2.60 µs (0 allocs · 0 B)</text>
+<rect x="688.0" y="619.0" width="46.6" height="14.5" fill="#2563eb" rx="2.5"/>
+<text x="741.6" y="630.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">2.58 µs (0 allocs · 0 B)</text>
 <text x="608.0" y="670.0" text-anchor="start" font-size="11" fill="#111827" font-weight="bold">LogEntry</text>
-<text x="1096.0" y="670.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">mutate string + map upsert (20→21 keys) · Tier 3 2.48× vs vtproto</text>
+<text x="1096.0" y="670.0" text-anchor="end" font-size="9" fill="#2563eb" font-weight="bold">mutate string + map upsert (20→21 keys) · Tier 3 2.35× vs vtproto</text>
 <text x="680.0" y="688.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">official</text>
 <rect x="688.0" y="677.0" width="230.0" height="14.5" fill="#e07b39" rx="2.5"/>
-<text x="925.0" y="688.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">63.6 µs (225 allocs · 8.83 KB)</text>
+<text x="925.0" y="688.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">63.9 µs (225 allocs · 8.83 KB)</text>
 <text x="680.0" y="710.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">vtprotobuf</text>
-<rect x="688.0" y="699.0" width="88.4" height="14.5" fill="#3d9970" rx="2.5"/>
-<text x="783.4" y="710.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">24.4 µs (60 allocs · 6.05 KB)</text>
+<rect x="688.0" y="699.0" width="82.3" height="14.5" fill="#3d9970" rx="2.5"/>
+<text x="777.3" y="710.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">22.9 µs (60 allocs · 6.05 KB)</text>
 <text x="680.0" y="732.0" text-anchor="end" font-size="10" fill="#475569" font-weight="normal">Tier 2 (refl)</text>
-<rect x="688.0" y="721.0" width="39.9" height="14.5" fill="#c026d3" rx="2.5"/>
-<text x="734.9" y="732.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">11.0 µs (1 allocs · 49 B)</text>
+<rect x="688.0" y="721.0" width="39.2" height="14.5" fill="#c026d3" rx="2.5"/>
+<text x="734.2" y="732.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">10.9 µs (1 allocs · 50 B)</text>
 <text x="680.0" y="754.0" text-anchor="end" font-size="10" fill="#475569" font-weight="bold">Tier 3 (typed)</text>
-<rect x="688.0" y="743.0" width="35.7" height="14.5" fill="#2563eb" rx="2.5"/>
-<text x="730.7" y="754.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">9.87 µs (0 allocs · 0 B)</text>
+<rect x="688.0" y="743.0" width="35.0" height="14.5" fill="#2563eb" rx="2.5"/>
+<text x="730.0" y="754.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">9.71 µs (0 allocs · 1 B)</text>
 <rect x="608.0" y="788.0" width="488.0" height="20.0" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.0" rx="5.0"/>
 <text x="852.0" y="801.5" text-anchor="middle" font-size="9" fill="#1d4ed8" font-weight="bold">MustBind[S]: binds offsets once → 0 reflection, 0 allocs, beats vtproto on both</text>
 <text x="28.0" y="848.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">tillknuesting/hyperpb-go (Tier 1–3; manual Shared.Free() in arena). Raw: results/hyperpb-rw.txt.</text>
