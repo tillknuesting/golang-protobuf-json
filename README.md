@@ -56,7 +56,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 
 ## Overall Comparison: All Solutions Side-by-Side
 
-![Round-trip speedup vs stdlib JSON](charts/speedup.svg?v=6)
+![Round-trip speedup vs stdlib JSON](charts/speedup.svg?v=7)
 
 ### Round-Trip Latency (Marshal + Unmarshal, ns/op — lower is better)
 
@@ -76,7 +76,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 | `hyperpb-rw` *(fresh alloc)* | 6,614 | 14,038 | 1,500,603 | 224,410 | 24,307 | 2.9×–13.7× |
 | **`hyperpb-rw-arena`** *(0 allocs)* | **2,266** | **6,722** | **895,320** | **92,832** | **9,247** | **8.4×–33.2×** |
 
-![Round-trip time by scenario and codec](charts/roundtrip.svg?v=6)
+![Round-trip time by scenario and codec](charts/roundtrip.svg?v=7)
 
 ### Marshal & Unmarshal Separately (ns/op — lower is better)
 
@@ -180,7 +180,7 @@ The [`arena/`](arena/) submodule benchmarks official `protobuf-go` patched for `
 
 ### Heap Allocations
 
-![Heap allocations per marshal call](charts/memory-allocs.svg?v=6)
+![Heap allocations per marshal call](charts/memory-allocs.svg?v=7)
 
 ![Heap allocations per unmarshal call](charts/unmarshal-allocs.svg?v=6)
 

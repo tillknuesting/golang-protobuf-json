@@ -30,7 +30,7 @@ type scenario struct {
 	byCodec    map[string]row
 }
 
-var codecOrder = []string{"stdjson", "jsonv2", "goccy", "sonic", "segmentio", "easyjson", "protobuf", "protobuf-arena", "vtprotobuf", "protobuf-fast", "protojson"}
+var codecOrder = []string{"stdjson", "jsonv2", "goccy", "sonic", "segmentio", "easyjson", "protobuf", "protobuf-arena", "vtprotobuf", "protobuf-fast", "hyperpb-rw", "hyperpb-rw-arena", "protojson"}
 
 var unmarshalOrder = []string{"stdjson", "jsonv2", "goccy", "sonic", "segmentio", "easyjson", "protobuf", "protobuf-arena", "vtprotobuf", "protobuf-fast", "hyperpb", "hyperpb-arena", "protojson"}
 
@@ -39,6 +39,7 @@ var colors = map[string]string{
 	"sonic": "#7b7fd4", "segmentio": "#9bb7d9", "easyjson": "#5aa9e6",
 	"protobuf": "#e07b39", "vtprotobuf": "#3d9970", "protobuf-fast": "#0d9488",
 	"hyperpb": "#7c3aed", "hyperpb-arena": "#a855f7",
+	"hyperpb-rw": "#7c3aed", "hyperpb-rw-arena": "#c026d3",
 	"protojson": "#b0a6a0", "protobuf-arena": "#b23a8f",
 }
 
@@ -53,6 +54,10 @@ func displayName(codec string) string {
 		return "hyperpb (read-only)"
 	case "hyperpb-arena":
 		return "hyperpb-arena (read-only)"
+	case "hyperpb-rw":
+		return "hyperpb-rw (fork, fresh)"
+	case "hyperpb-rw-arena":
+		return "hyperpb-rw (arena, 0 alloc)"
 	}
 	return codec
 }
@@ -309,17 +314,17 @@ func chartRoundTrip(sc []*scenario, machine, path string) error {
 			by := top + float64(i)*(barH+gap)
 			// left label runs off the panel edge into the margin
 			fill := "#374151"
-			if strings.Contains(r.codec, "arena") || r.codec == "protobuf-fast" {
+			if strings.Contains(r.codec, "arena") || r.codec == "protobuf-fast" || strings.HasPrefix(r.codec, "hyperpb") {
 				fill = colors[r.codec]
 			}
-			s.text(left-10, by+barH/2+4, displayName(r.codec), "end", 11.5, fill, i == 0 || strings.Contains(r.codec, "arena") || r.codec == "protobuf-fast")
+			s.text(left-10, by+barH/2+4, displayName(r.codec), "end", 11.5, fill, i == 0 || strings.Contains(r.codec, "arena") || r.codec == "protobuf-fast" || strings.HasPrefix(r.codec, "hyperpb"))
 			bw := math.Max(logX(r.rt, lo, hi, left, right)-left, 3)
 			s.rect(left, by, bw, barH, colors[r.codec], 3)
 			s.text(left+bw+7, by+barH/2+4, humanNs(r.rt), "start", 11, "#374151", i == 0)
 		}
 		y += panelH
 	}
-	footer(s, W, float64(H), "Blue = JSON · orange = protobuf · green = vtprotobuf · teal = protobuf-fast · magenta = arena · grey = protojson.", machine)
+	footer(s, W, float64(H), "Blue = JSON · orange = protobuf · green = vtprotobuf · teal = protobuf-fast · purple/magenta = hyperpb-rw · grey = protojson.", machine)
 	return s.done(path)
 }
 
@@ -391,10 +396,10 @@ func chartWireSize(sc []*scenario, machine, path string) error {
 
 // heatColor maps a speedup (vs stdjson) to a red→pale→green fill, log-scaled.
 func heatColor(x float64) string {
-	t := math.Log2(math.Max(x, 0.05)) // 0.3→-1.7, 1→0, 16→4
+	t := math.Log2(math.Max(x, 0.05)) // 0.3→-1.7, 1→0, 32→5
 	if t >= 0 {
-		k := math.Min(t/4, 1)
-		return mix("#f4f7f2", "#1f8a4c", k)
+		k := math.Min(t/5, 1)
+		return mix("#f4f7f2", "#167942", k)
 	}
 	k := math.Min(-t/1.8, 1)
 	return mix("#f7f4f2", "#c2410c", k)
@@ -417,13 +422,19 @@ func parseHex(h string) [3]int {
 // chartSpeedup: heatmap of round-trip speedup vs stdlib JSON.
 func chartSpeedup(sc []*scenario, machine, path string) error {
 	const W = 1100
-	left, top := 238.0, 118.0
-	cellW := (1045 - left) / float64(len(sc))
-	cellH := 34.0
-	H := int(top + cellH*float64(len(codecOrder)) + 78)
+	left, top := 262.0, 118.0
+	cellW := (1055 - left) / float64(len(sc))
+	cellH := 33.0
+	var order []string
+	for _, c := range codecOrder {
+		if sc[0].byCodec[c].rt > 0 {
+			order = append(order, c)
+		}
+	}
+	H := int(top + cellH*float64(len(order)) + 78)
 	s := newSVG(W, H, "Round-trip speedup vs stdlib JSON")
 	header(s, W, "Round-trip speedup vs stdlib JSON (higher is better)",
-		"1.0× = same as encoding/json · green = faster · orange = slower · colour is log-scaled")
+		"1.0× = same as encoding/json · green = faster · orange = slower · log-scaled · includes protobuf-fast & hyperpb-rw")
 	for j, scen := range sc {
 		s.text(left+float64(j)*cellW+cellW/2, top-10, scen.name, "middle", 12.5, "#111827", true)
 	}
@@ -431,18 +442,24 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 	for _, scen := range sc {
 		stdjsonRT[scen.name] = scen.byCodec["stdjson"].rt
 	}
-	for i, c := range codecOrder {
+	for i, c := range order {
 		y := top + float64(i)*cellH
-		s.rect(left-184, y+cellH/2-6, 12, 12, colors[c], 2)
-		label := map[string]string{"protobuf-arena": "ARENA (EXP.)", "protobuf-fast": "protobuf-fast (fork)"}[c]
+		s.rect(left-234, y+cellH/2-6, 12, 12, colors[c], 2)
+		label := map[string]string{
+			"protobuf-arena":   "ARENA (EXP.)",
+			"protobuf-fast":    "protobuf-fast (drop-in VM)",
+			"hyperpb-rw":       "hyperpb-rw (fresh alloc)",
+			"hyperpb-rw-arena": "hyperpb-rw (arena, 0 alloc)",
+		}[c]
 		if label == "" {
 			label = c
 		}
+		isHi := strings.Contains(c, "arena") || c == "protobuf-fast" || strings.HasPrefix(c, "hyperpb")
 		labFill := "#111827"
-		if strings.Contains(c, "arena") || c == "protobuf-fast" {
+		if isHi {
 			labFill = colors[c]
 		}
-		s.text(left-166, y+cellH/2+4, label, "start", 12, labFill, c == "vtprotobuf" || c == "protobuf-fast" || strings.Contains(c, "arena"))
+		s.text(left-216, y+cellH/2+4, label, "start", 11.5, labFill, c == "vtprotobuf" || isHi)
 		for j, scen := range sc {
 			x := stdjsonRT[scen.name] / scen.byCodec[c].rt
 			cx := left + float64(j)*cellW
@@ -451,22 +468,22 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 			if x >= 6 || x <= 0.4 {
 				fg = "#ffffff"
 			}
-			label := fmt.Sprintf("%.1f×", x)
+			valLbl := fmt.Sprintf("%.1f×", x)
 			if x >= 10 {
-				label = fmt.Sprintf("%.0f×", x)
+				valLbl = fmt.Sprintf("%.0f×", x)
 			}
-			s.text(cx+cellW/2, y+cellH/2+5, label, "middle", 14, fg, x >= 3)
+			s.text(cx+cellW/2, y+cellH/2+5, valLbl, "middle", 14, fg, x >= 3)
 		}
 	}
 	// scale strip
-	sy := top + cellH*float64(len(codecOrder)) + 22
-	for i, x := range []float64{0.3, 0.5, 1, 2, 4, 8, 16} {
+	sy := top + cellH*float64(len(order)) + 22
+	for i, x := range []float64{0.3, 0.5, 1, 2, 4, 8, 16, 32} {
 		x0 := left + float64(i)*56
 		s.rect(x0, sy, 50, 12, heatColor(x), 3)
 		l := fmt.Sprintf("%g×", x)
 		s.text(x0+25, sy+26, l, "middle", 9.5, "#6b7280", false)
 	}
-	footer(s, W, float64(H), "protobuf-fast (zero-codegen fork) beats vtprotobuf on 4/5 scenarios (4.5×–15× vs stdlib JSON).", machine)
+	footer(s, W, float64(H), "protobuf-fast (drop-in VM): 4.5×–15× · hyperpb-rw (arena, 0 allocs, manual Free): 8.4×–33× vs stdlib JSON.", machine)
 	return s.done(path)
 }
 
@@ -505,14 +522,20 @@ func chartMemory(sc []*scenario, machine, path string) error {
 		for i, c := range codecOrder {
 			r := scen.byCodec[c]
 			by := top + float64(i)*(barH+gap)
+			isHi := strings.Contains(c, "arena") || c == "protobuf-fast" || strings.HasPrefix(c, "hyperpb")
 			fill := "#374151"
-			if strings.Contains(c, "arena") || c == "protobuf-fast" {
+			if isHi {
 				fill = colors[c]
 			}
-			s.text(left-10, by+barH/2+4, displayName(c), "end", 11.5, fill, strings.Contains(c, "arena") || c == "protobuf-fast")
-			bw := math.Max(logX(math.Max(r.mAllocs, 1), lo, hi, left, right)-left, 3)
-			s.rect(left, by, bw, barH, colors[c], 3)
-			s.text(left+bw+7, by+barH/2+4, fmt.Sprintf("%.0f allocs · %s", r.mAllocs, humanBytes(r.mB)), "start", 10.5, "#374151", false)
+			s.text(left-10, by+barH/2+4, displayName(c), "end", 11.5, fill, isHi)
+			if r.mAllocs == 0 {
+				s.rect(left, by, 4, barH, colors[c], 2)
+				s.text(left+11, by+barH/2+4, "0 allocs · MarshalAppend (reused buf)", "start", 10.5, colors[c], true)
+			} else {
+				bw := math.Max(logX(math.Max(r.mAllocs, 1), lo, hi, left, right)-left, 3)
+				s.rect(left, by, bw, barH, colors[c], 3)
+				s.text(left+bw+7, by+barH/2+4, fmt.Sprintf("%.0f allocs · %s", r.mAllocs, humanBytes(r.mB)), "start", 10.5, "#374151", strings.HasPrefix(c, "hyperpb"))
+			}
 		}
 		y += panelH
 	}
@@ -657,6 +680,39 @@ func mergeFast(sc []*scenario, fast map[string]benchVal) {
 		}
 		scen.rows = append(scen.rows, r)
 		scen.byCodec["protobuf-fast"] = r
+	}
+}
+
+func mergeHyperRW(sc []*scenario, rw map[string]benchVal) {
+	if len(rw) == 0 {
+		return
+	}
+	for _, scen := range sc {
+		pb := scen.byCodec["protobuf"]
+		ma := rw["HyperPBRW/Marshal/"+scen.name+"/hyperpb-rw"]
+		un := rw["HyperPBRW/Unmarshal/"+scen.name+"/hyperpb-rw"]
+		rt := rw["HyperPBRW/RoundTrip/"+scen.name+"/hyperpb-rw"]
+		if rt.ns > 0 {
+			r := row{
+				codec: "hyperpb-rw", format: "protobuf", wire: pb.wire, gz: pb.gz,
+				mNs: ma.ns, mB: ma.B, mAllocs: ma.allocs,
+				uNs: un.ns, uB: un.B, uAllocs: un.allocs, rt: rt.ns,
+			}
+			scen.rows = append(scen.rows, r)
+			scen.byCodec["hyperpb-rw"] = r
+		}
+		maA := rw["HyperPBRW/Marshal/"+scen.name+"/hyperpb-rw-append"]
+		unA := rw["HyperPBRW/Unmarshal/"+scen.name+"/hyperpb-rw-arena"]
+		rtA := rw["HyperPBRW/RoundTrip/"+scen.name+"/hyperpb-rw-arena"]
+		if rtA.ns > 0 {
+			r := row{
+				codec: "hyperpb-rw-arena", format: "protobuf", wire: pb.wire, gz: pb.gz,
+				mNs: maA.ns, mB: maA.B, mAllocs: maA.allocs,
+				uNs: unA.ns, uB: unA.B, uAllocs: unA.allocs, rt: rtA.ns,
+			}
+			scen.rows = append(scen.rows, r)
+			scen.byCodec["hyperpb-rw-arena"] = r
+		}
 	}
 }
 
@@ -1363,6 +1419,7 @@ func main() {
 	fastData := parseArena(*fastPath)
 	mergeFast(sc, fastData)
 	hyperRWData := parseArena(*hyperRWPath)
+	mergeHyperRW(sc, hyperRWData)
 	icacheData := parseArena(*icachePath)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
