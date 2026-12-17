@@ -12,10 +12,14 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
+	pb "github.com/tillknuesting/golang-protobuf-json/gen/pb"
 	"github.com/tillknuesting/golang-protobuf-json/internal/codecs"
 )
 
-var sink any
+var (
+	sink      any
+	sinkBytes []byte
+)
 
 func wire(b *testing.B, s *codecs.Scenario, c codecs.Codec) []byte {
 	b.Helper()
@@ -200,6 +204,230 @@ func BenchmarkMarshalHyperPBFallback(b *testing.B) {
 						b.Fatal(err)
 					}
 					sink = out
+				}
+			})
+		}
+	}
+}
+
+// BenchmarkHyperPBRW measures the tillknuesting/hyperpb-go read/write fork
+// (single-pass backward Marshal, MarshalAppend, RoundTrip, and Tier 2
+// Read-Modify-Write) when linked via go.work or go.mod replace. Skips cleanly
+// on stock upstream buf.build/go/hyperpb v0.1.3.
+func BenchmarkHyperPBRW(b *testing.B) {
+	for _, s := range codecs.Scenarios() {
+		pbWire, err := proto.Marshal(s.PBVal)
+		if err != nil {
+			b.Fatal(err)
+		}
+		for _, rc := range codecs.ReferenceCodecs() {
+			sess := rc.NewSession(s, pbWire)
+			if sess.MarshalDirect == nil || sess.MarshalAppend == nil {
+				b.Skip("requires tillknuesting/hyperpb-go read/write fork")
+			}
+
+			if rc.Name == "hyperpb" {
+				b.Run("Marshal/"+s.Name+"/hyperpb-rw", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					for i := 0; i < b.N; i++ {
+						out, err := sess.MarshalDirect()
+						if err != nil {
+							b.Fatal(err)
+						}
+						sinkBytes = out
+					}
+				})
+				b.Run("Marshal/"+s.Name+"/hyperpb-rw-proto", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					for i := 0; i < b.N; i++ {
+						out, err := sess.MarshalFallback()
+						if err != nil {
+							b.Fatal(err)
+						}
+						sinkBytes = out
+					}
+				})
+				b.Run("Marshal/"+s.Name+"/hyperpb-rw-append", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					buf := make([]byte, 0, len(pbWire)+64)
+					for i := 0; i < b.N; i++ {
+						out, err := sess.MarshalAppend(buf[:0])
+						if err != nil {
+							b.Fatal(err)
+						}
+						buf = out
+						sinkBytes = out
+					}
+				})
+				b.Run("Unmarshal/"+s.Name+"/hyperpb-rw", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					for i := 0; i < b.N; i++ {
+						dec, err := sess.Unmarshal(pbWire)
+						if err != nil {
+							b.Fatal(err)
+						}
+						sink = dec
+					}
+				})
+				b.Run("RoundTrip/"+s.Name+"/hyperpb-rw", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					for i := 0; i < b.N; i++ {
+						out, err := sess.MarshalDirect()
+						if err != nil {
+							b.Fatal(err)
+						}
+						dec, err := sess.Unmarshal(out)
+						if err != nil {
+							b.Fatal(err)
+						}
+						sink = dec
+					}
+				})
+			}
+
+			if rc.Name == "hyperpb-arena" {
+				b.Run("Unmarshal/"+s.Name+"/hyperpb-rw-arena", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					for i := 0; i < b.N; i++ {
+						dec, err := sess.Unmarshal(pbWire)
+						if err != nil {
+							b.Fatal(err)
+						}
+						sink = dec
+						sess.Release()
+					}
+					sink = nil
+				})
+				b.Run("RoundTrip/"+s.Name+"/hyperpb-rw-arena", func(b *testing.B) {
+					b.ReportAllocs()
+					b.SetBytes(int64(len(pbWire)))
+					buf := make([]byte, 0, len(pbWire)+64)
+					for i := 0; i < b.N; i++ {
+						out, err := sess.MarshalAppend(buf[:0])
+						if err != nil {
+							b.Fatal(err)
+						}
+						buf = out
+						dec, err := sess.Unmarshal(out)
+						if err != nil {
+							b.Fatal(err)
+						}
+						sink = dec
+						sess.Release()
+					}
+					sink = nil
+				})
+				if sess.MutateAndMarshal != nil {
+					b.Run("ReadModifyWrite/"+s.Name+"/hyperpb-rw-arena", func(b *testing.B) {
+						b.ReportAllocs()
+						b.SetBytes(int64(len(pbWire)))
+						buf := make([]byte, 0, len(pbWire)+128)
+						for i := 0; i < b.N; i++ {
+							dec, err := sess.Unmarshal(pbWire)
+							if err != nil {
+								b.Fatal(err)
+							}
+							out, err := sess.MutateAndMarshal(dec, buf[:0])
+							if err != nil {
+								b.Fatal(err)
+							}
+							buf = out
+							sinkBytes = out
+							sess.Release()
+						}
+					})
+				}
+			}
+		}
+
+		// Paired ReadModifyWrite baselines on SmallEvent and LogEntry for direct comparison.
+		if s.Name == "SmallEvent" {
+			b.Run("ReadModifyWrite/SmallEvent/vtprotobuf", func(b *testing.B) {
+				b.ReportAllocs()
+				b.SetBytes(int64(len(pbWire)))
+				for i := 0; i < b.N; i++ {
+					m := &pb.SmallEvent{}
+					if err := m.UnmarshalVT(pbWire); err != nil {
+						b.Fatal(err)
+					}
+					m.Page = "/checkout/confirmed"
+					if m.Attrs == nil {
+						m.Attrs = make(map[string]string)
+					}
+					m.Attrs["enriched_by"] = "edge-gateway-eu1"
+					out, err := m.MarshalVT()
+					if err != nil {
+						b.Fatal(err)
+					}
+					sinkBytes = out
+				}
+			})
+			b.Run("ReadModifyWrite/SmallEvent/protobuf", func(b *testing.B) {
+				b.ReportAllocs()
+				b.SetBytes(int64(len(pbWire)))
+				for i := 0; i < b.N; i++ {
+					m := &pb.SmallEvent{}
+					if err := proto.Unmarshal(pbWire, m); err != nil {
+						b.Fatal(err)
+					}
+					m.Page = "/checkout/confirmed"
+					if m.Attrs == nil {
+						m.Attrs = make(map[string]string)
+					}
+					m.Attrs["enriched_by"] = "edge-gateway-eu1"
+					out, err := proto.Marshal(m)
+					if err != nil {
+						b.Fatal(err)
+					}
+					sinkBytes = out
+				}
+			})
+		}
+		if s.Name == "LogEntry" {
+			b.Run("ReadModifyWrite/LogEntry/vtprotobuf", func(b *testing.B) {
+				b.ReportAllocs()
+				b.SetBytes(int64(len(pbWire)))
+				for i := 0; i < b.N; i++ {
+					m := &pb.LogEntry{}
+					if err := m.UnmarshalVT(pbWire); err != nil {
+						b.Fatal(err)
+					}
+					m.Service = "checkout-api-v2"
+					if m.Fields == nil {
+						m.Fields = make(map[string]string)
+					}
+					m.Fields["enriched_by"] = "edge-gateway-eu1"
+					out, err := m.MarshalVT()
+					if err != nil {
+						b.Fatal(err)
+					}
+					sinkBytes = out
+				}
+			})
+			b.Run("ReadModifyWrite/LogEntry/protobuf", func(b *testing.B) {
+				b.ReportAllocs()
+				b.SetBytes(int64(len(pbWire)))
+				for i := 0; i < b.N; i++ {
+					m := &pb.LogEntry{}
+					if err := proto.Unmarshal(pbWire, m); err != nil {
+						b.Fatal(err)
+					}
+					m.Service = "checkout-api-v2"
+					if m.Fields == nil {
+						m.Fields = make(map[string]string)
+					}
+					m.Fields["enriched_by"] = "edge-gateway-eu1"
+					out, err := proto.Marshal(m)
+					if err != nil {
+						b.Fatal(err)
+					}
+					sinkBytes = out
 				}
 			})
 		}

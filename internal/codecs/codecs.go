@@ -102,8 +102,19 @@ type ReferenceSession struct {
 	// (nil for heap-allocated codecs).
 	Release func()
 	// MarshalFallback optionally marshals a pre-decoded message via proto.Marshal
-	// to show fallback cost on read-only codecs.
+	// (measures generic reflection fallback on stock hyperpb v0.1.3, or single-pass
+	// Marshal on the tillknuesting/hyperpb-go fork).
 	MarshalFallback func() ([]byte, error)
+	// MarshalDirect optionally calls (*hyperpb.Message).Marshal() directly when
+	// built against tillknuesting/hyperpb-go (nil on upstream v0.1.3).
+	MarshalDirect func() ([]byte, error)
+	// MarshalAppend optionally calls (*hyperpb.Message).MarshalAppend(dst) when
+	// built against tillknuesting/hyperpb-go (nil on upstream v0.1.3).
+	MarshalAppend func(dst []byte) ([]byte, error)
+	// MutateAndMarshal optionally mutates a freshly unmarshaled message (Tier 2
+	// read-modify-write) and marshals it into dst when built against
+	// tillknuesting/hyperpb-go (nil on upstream v0.1.3 or unsupported scenarios).
+	MutateAndMarshal func(m proto.Message, dst []byte) ([]byte, error)
 }
 
 // ReferenceCodec describes an Unmarshal-focused / read-only codec (such as

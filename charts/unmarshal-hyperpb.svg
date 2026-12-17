@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="969" viewBox="0 0 1100 969" font-family="DejaVu Sans, Helvetica, Arial, sans-serif">
 <title>Protobuf Unmarshal comparison: official vs vtprotobuf vs protobuf-fast vs hyperpb-go</title>
 <rect x="0" y="0" width="1100" height="969" fill="#ffffff"/>
-<text x="28.0" y="34.0" text-anchor="start" font-size="21" fill="#111827" font-weight="bold">Protobuf Unmarshal — drop-in structs vs hyperpb-go read-only dynamic VM (lower is better)</text>
+<text x="28.0" y="34.0" text-anchor="start" font-size="21" fill="#111827" font-weight="bold">Protobuf Unmarshal — drop-in structs vs hyperpb-go dynamic VM (lower is better)</text>
 <text x="28.0" y="56.0" text-anchor="start" font-size="12" fill="#6b7280" font-weight="normal">Identical wire bytes · hyperpb is read-only protoreflect (no typed structs, no mutation, no fast Marshal); hyperpb-arena reuses Shared + zero-copy</text>
 <rect x="28.0" y="70.0" width="11.0" height="11.0" fill="#e07b39" rx="2.0"/>
 <text x="43.0" y="80.0" text-anchor="start" font-size="10" fill="#374151" font-weight="normal">official v1.36.12 (Go structs)</text>

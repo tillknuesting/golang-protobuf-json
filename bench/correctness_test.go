@@ -110,6 +110,52 @@ func TestReferenceCodecs(t *testing.T) {
 						t.Fatalf("marshal fallback round-trip mismatch")
 					}
 				}
+				if sess.MarshalDirect != nil {
+					reWire, err := sess.MarshalDirect()
+					if err != nil {
+						t.Fatalf("marshal direct: %v", err)
+					}
+					back := s.NewPBTarget()
+					if err := proto.Unmarshal(reWire, back); err != nil {
+						t.Fatalf("unmarshal direct wire: %v", err)
+					}
+					if !proto.Equal(back, s.PBVal) {
+						t.Fatalf("marshal direct round-trip mismatch")
+					}
+				}
+				if sess.MarshalAppend != nil {
+					reWire, err := sess.MarshalAppend(make([]byte, 0, len(data)+32))
+					if err != nil {
+						t.Fatalf("marshal append: %v", err)
+					}
+					back := s.NewPBTarget()
+					if err := proto.Unmarshal(reWire, back); err != nil {
+						t.Fatalf("unmarshal append wire: %v", err)
+					}
+					if !proto.Equal(back, s.PBVal) {
+						t.Fatalf("marshal append round-trip mismatch")
+					}
+				}
+				if sess.MutateAndMarshal != nil {
+					dec2, err := sess.Unmarshal(data)
+					if err != nil {
+						t.Fatalf("unmarshal for mutate: %v", err)
+					}
+					mutWire, err := sess.MutateAndMarshal(dec2, nil)
+					if err != nil {
+						t.Fatalf("mutate+marshal: %v", err)
+					}
+					if sess.Release != nil {
+						sess.Release()
+					}
+					back := s.NewPBTarget()
+					if err := proto.Unmarshal(mutWire, back); err != nil {
+						t.Fatalf("unmarshal mutated wire: %v", err)
+					}
+					if proto.Equal(back, s.PBVal) {
+						t.Fatalf("mutated message unexpectedly equal to original")
+					}
+				}
 			})
 		}
 	}
