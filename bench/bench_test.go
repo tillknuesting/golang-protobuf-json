@@ -19,6 +19,7 @@ import (
 var (
 	sink      any
 	sinkBytes []byte
+	sinkU64   uint64
 )
 
 func wire(b *testing.B, s *codecs.Scenario, c codecs.Codec) []byte {
@@ -342,6 +343,57 @@ func BenchmarkHyperPBRW(b *testing.B) {
 							sess.Release()
 						}
 					})
+				}
+				if sess.MutateAndMarshalTyped != nil {
+					b.Run("ReadModifyWrite/"+s.Name+"/hyperpb-rw-typed", func(b *testing.B) {
+						b.ReportAllocs()
+						b.SetBytes(int64(len(pbWire)))
+						buf := make([]byte, 0, len(pbWire)+128)
+						for i := 0; i < b.N; i++ {
+							dec, err := sess.Unmarshal(pbWire)
+							if err != nil {
+								b.Fatal(err)
+							}
+							out, err := sess.MutateAndMarshalTyped(dec, buf[:0])
+							if err != nil {
+								b.Fatal(err)
+							}
+							buf = out
+							sinkBytes = out
+							sess.Release()
+						}
+					})
+				}
+				if sess.ReadFieldsReflect != nil && sess.ReadFieldsTyped != nil && sess.ReadFieldsGoStruct != nil {
+					dec, err := sess.Unmarshal(pbWire)
+					if err != nil {
+						b.Fatal(err)
+					}
+					b.Run("FieldRead/"+s.Name+"/hyperpb-reflect", func(b *testing.B) {
+						b.ReportAllocs()
+						var sum uint64
+						for i := 0; i < b.N; i++ {
+							sum += sess.ReadFieldsReflect(dec)
+						}
+						sinkU64 = sum
+					})
+					b.Run("FieldRead/"+s.Name+"/hyperpb-typed", func(b *testing.B) {
+						b.ReportAllocs()
+						var sum uint64
+						for i := 0; i < b.N; i++ {
+							sum += sess.ReadFieldsTyped(dec)
+						}
+						sinkU64 = sum
+					})
+					b.Run("FieldRead/"+s.Name+"/go-struct", func(b *testing.B) {
+						b.ReportAllocs()
+						var sum uint64
+						for i := 0; i < b.N; i++ {
+							sum += sess.ReadFieldsGoStruct(s.PBVal)
+						}
+						sinkU64 = sum
+					})
+					sess.Release()
 				}
 			}
 		}

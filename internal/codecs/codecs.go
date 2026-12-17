@@ -112,9 +112,22 @@ type ReferenceSession struct {
 	// built against tillknuesting/hyperpb-go (nil on upstream v0.1.3).
 	MarshalAppend func(dst []byte) ([]byte, error)
 	// MutateAndMarshal optionally mutates a freshly unmarshaled message (Tier 2
-	// read-modify-write) and marshals it into dst when built against
+	// protoreflect read-modify-write) and marshals it into dst when built against
 	// tillknuesting/hyperpb-go (nil on upstream v0.1.3 or unsupported scenarios).
 	MutateAndMarshal func(m proto.Message, dst []byte) ([]byte, error)
+	// MutateAndMarshalTyped optionally performs the exact same mutation + marshal
+	// using Tier 3 zero-reflection typed field handles (MustBind[S]) when built
+	// with -tags=hyperpbrw against tillknuesting/hyperpb-go.
+	MutateAndMarshalTyped func(m proto.Message, dst []byte) ([]byte, error)
+	// ReadFieldsReflect reads a fixed set of fields + 1 map entry via Tier 2
+	// protoreflect and returns a checksum (works on both upstream and fork).
+	ReadFieldsReflect func(m proto.Message) uint64
+	// ReadFieldsTyped reads the exact same fields + map entry via Tier 3 typed
+	// field handles (MustBind[S]) when built with -tags=hyperpbrw.
+	ReadFieldsTyped func(m proto.Message) uint64
+	// ReadFieldsGoStruct reads the exact same fields + map entry from a standard
+	// generated *pb.X Go struct (baseline for FieldRead).
+	ReadFieldsGoStruct func(m proto.Message) uint64
 }
 
 // ReferenceCodec describes an Unmarshal-focused / read-only codec (such as

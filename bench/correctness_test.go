@@ -155,6 +155,46 @@ func TestReferenceCodecs(t *testing.T) {
 					if proto.Equal(back, s.PBVal) {
 						t.Fatalf("mutated message unexpectedly equal to original")
 					}
+					if sess.MutateAndMarshalTyped != nil {
+						dec3, err := sess.Unmarshal(data)
+						if err != nil {
+							t.Fatalf("unmarshal for typed mutate: %v", err)
+						}
+						typedWire, err := sess.MutateAndMarshalTyped(dec3, nil)
+						if err != nil {
+							t.Fatalf("typed mutate+marshal: %v", err)
+						}
+						if sess.Release != nil {
+							sess.Release()
+						}
+						backTyped := s.NewPBTarget()
+						if err := proto.Unmarshal(typedWire, backTyped); err != nil {
+							t.Fatalf("unmarshal typed mutated wire: %v", err)
+						}
+						if !proto.Equal(back, backTyped) {
+							t.Fatalf("Tier 3 typed mutation mismatch vs Tier 2 protoreflect\n got: %v\nwant: %v", backTyped, back)
+						}
+					}
+				}
+				if sess.ReadFieldsReflect != nil && sess.ReadFieldsGoStruct != nil {
+					decR, err := sess.Unmarshal(data)
+					if err != nil {
+						t.Fatalf("unmarshal for field read: %v", err)
+					}
+					gotReflect := sess.ReadFieldsReflect(decR)
+					wantGo := sess.ReadFieldsGoStruct(s.PBVal)
+					if gotReflect != wantGo {
+						t.Fatalf("ReadFieldsReflect checksum mismatch: got %d want %d", gotReflect, wantGo)
+					}
+					if sess.ReadFieldsTyped != nil {
+						gotTyped := sess.ReadFieldsTyped(decR)
+						if gotTyped != wantGo {
+							t.Fatalf("ReadFieldsTyped checksum mismatch: got %d want %d", gotTyped, wantGo)
+						}
+					}
+					if sess.Release != nil {
+						sess.Release()
+					}
 				}
 			})
 		}

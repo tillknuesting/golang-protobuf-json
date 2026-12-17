@@ -850,8 +850,9 @@ func chartProtobufFast(sc []*scenario, machine, path string) error {
 }
 
 // chartHyperPBRW compares tillknuesting/hyperpb-go (Tier 1 single-pass backward
-// Marshal + Tier 2 GC-safe protoreflect mutation) against upstream hyperpb v0.1.3,
-// vtprotobuf codegen, protobuf-fast, and official v1.36.12.
+// Marshal + Tier 2 GC-safe protoreflect mutation + Tier 3 zero-reflection typed
+// field handles) against upstream hyperpb v0.1.3, vtprotobuf codegen,
+// protobuf-fast, and official v1.36.12.
 func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal) error {
 	if rw == nil {
 		return nil
@@ -859,10 +860,10 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 	if _, ok := sc[0].byCodec["hyperpb"]; !ok {
 		return nil
 	}
-	const W, H = 1140, 748
-	s := newSVG(W, H, "hyperpb-rw Fork: Fast Backward Marshal, 0-Alloc RoundTrip, and Tier 2 Read-Modify-Write")
-	header(s, W, "Forking hyperpb-go for Read/Write & Fast Marshal (Lower Is Better)",
-		"tillknuesting/hyperpb-go: single-pass backward Marshal + bit-63 arena mutation & tombstone SwissTables · 100% prototest.Message & UTF-8")
+	const W, H = 1140, 860
+	s := newSVG(W, H, "hyperpb-rw Fork: Fast Backward Marshal, 0-Alloc RoundTrip, Tier 2 Mutation, and Tier 3 Typed Accessors")
+	header(s, W, "Forking hyperpb-go: Read/Write, Fast Marshal & Tier 3 Typed Handles (Lower Is Better)",
+		"tillknuesting/hyperpb-go: single-pass backward Marshal + bit-63 arena mutation + zero-reflection MustBind[S] · 100% prototest & UTF-8")
 
 	const (
 		colOff    = "#e07b39"
@@ -871,43 +872,47 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 		colHPFall = "#94a3b8"
 		colHPRW   = "#7c3aed"
 		colHPApp  = "#c026d3"
+		colTier3  = "#2563eb"
+		colStruct = "#0f172a"
 	)
 
 	legend := []struct {
 		lbl, col string
 		bold     bool
 	}{
-		{"hyperpb v0.1.3 (refl fallback)", colHPFall, false},
+		{"v0.1.3 fallback", colHPFall, false},
 		{"official v1.36.12", colOff, false},
-		{"vtprotobuf (codegen)", colVT, false},
-		{"protobuf-fast (drop-in VM)", colPF, false},
-		{"hyperpb-rw (m.Marshal)", colHPRW, true},
-		{"hyperpb-rw (Append / Arena, 0 alloc)", colHPApp, true},
+		{"vtprotobuf", colVT, false},
+		{"protobuf-fast", colPF, false},
+		{"rw Marshal", colHPRW, true},
+		{"rw Arena / Tier 2", colHPApp, true},
+		{"Tier 3 Typed (0 alloc)", colTier3, true},
 	}
 	lx := 28.0
 	for _, it := range legend {
 		s.rect(lx, 68, 11, 11, it.col, 2.5)
 		s.text(lx+15, 78, it.lbl, "start", 10, "#334155", it.bold)
-		lx += 15 + float64(len(it.lbl))*5.5 + 14
+		lx += 15 + float64(len(it.lbl))*5.8 + 16
 	}
 
-	// LEFT PANEL: Marshal across all 5 scenarios (y = 94..702)
-	const lX, pY, lW, pH = 28.0, 94.0, 548.0, 610.0
-	s.rectStroke(lX, pY, lW, pH, "#f8fafc", "#e2e8f0", 1, 8)
-	s.text(lX+16, pY+23, "1. Marshal Latency Across 5 Payloads", "start", 13, "#111827", true)
-	s.text(lX+lW-16, pY+23, "Zero codegen · 5×–13× vs v0.1.3", "end", 10.5, colHPRW, true)
+	// LEFT TOP PANEL: Marshal across all 5 scenarios (y = 94..626)
+	const lX, pY, lW, lTopH = 28.0, 94.0, 548.0, 532.0
+	const pBottom = 816.0
+	s.rectStroke(lX, pY, lW, lTopH, "#f8fafc", "#e2e8f0", 1, 8)
+	s.text(lX+16, pY+23, "1. Tier 1 Marshal (5 Payloads)", "start", 13, "#111827", true)
+	s.text(lX+lW-16, pY+23, "Zero codegen · 4.7×–13.1× vs v0.1.3", "end", 10.2, colHPRW, true)
 	s.line(lX+16, pY+33, lX+lW-16, pY+33, "#e2e8f0", 1, false)
 
 	for i, scen := range sc {
-		gy := pY + 46 + float64(i)*112.0
+		gy := pY + 43 + float64(i)*96.0
 		hpFall := scen.byCodec["hyperpb"].mNs
 		vtM := scen.byCodec["vtprotobuf"].mNs
 		rwM := rw["HyperPBRW/Marshal/"+scen.name+"/hyperpb-rw"].ns
 		rwApp := rw["HyperPBRW/Marshal/"+scen.name+"/hyperpb-rw-append"].ns
 		maxV := math.Max(hpFall, math.Max(vtM, rwM))
 
-		s.text(lX+16, gy+11, fmt.Sprintf("%s (%s)", scen.name, humanBytes(scen.byCodec["protobuf"].wire)), "start", 11.5, "#111827", true)
-		s.text(lX+lW-16, gy+11, fmt.Sprintf("%.1f× vs v0.1.3 · %.1f× append", hpFall/rwM, hpFall/rwApp), "end", 9.8, colHPRW, true)
+		s.text(lX+16, gy+10, fmt.Sprintf("%s (%s)", scen.name, humanBytes(scen.byCodec["protobuf"].wire)), "start", 11.2, "#111827", true)
+		s.text(lX+lW-16, gy+10, fmt.Sprintf("%.1f× vs v0.1.3 · %.1f× append", hpFall/rwM, hpFall/rwApp), "end", 9.6, colHPRW, true)
 
 		bars := []struct {
 			lbl  string
@@ -924,20 +929,61 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 		bx0 := lX + 106
 		barMaxW := 272.0
 		for j, b := range bars {
-			by := gy + 18 + float64(j)*19.0
-			s.text(bx0-8, by+11, b.lbl, "end", 9.8, "#475569", b.bold)
+			by := gy + 16 + float64(j)*17.0
+			s.text(bx0-8, by+10, b.lbl, "end", 9.5, "#475569", b.bold)
 			bw := math.Max((b.v/maxV)*barMaxW, 4)
-			s.rect(bx0, by, bw, 14, b.col, 2.5)
-			s.text(bx0+bw+7, by+11, b.note, "start", 9.8, "#1e293b", b.bold)
+			s.rect(bx0, by, bw, 12.5, b.col, 2.5)
+			s.text(bx0+bw+7, by+10, b.note, "start", 9.5, "#1e293b", b.bold)
 		}
 	}
 
-	// RIGHT PANEL TOP: Full RoundTrip across all 5 scenarios (y = 94..468)
+	// LEFT BOTTOM PANEL: Tier 3 Pure FieldRead (6 fields + 1 map lookup) (y = 640..816)
+	const lBotY = pY + lTopH + 14
+	const lBotH = pBottom - lBotY
+	s.rectStroke(lX, lBotY, lW, lBotH, "#f8fafc", "#e2e8f0", 1, 8)
+	s.text(lX+16, lBotY+22, "4. Tier 3 FieldRead (6 Fields + 1 Map Lookup)", "start", 12.5, "#111827", true)
+	s.text(lX+lW-16, lBotY+22, "6.7×–7.8× vs protoreflect", "end", 10.2, colTier3, true)
+	s.line(lX+16, lBotY+32, lX+lW-16, lBotY+32, "#e2e8f0", 1, false)
+
+	frScens := []string{"SmallEvent", "LogEntry"}
+	for i, name := range frScens {
+		gy := lBotY + 40 + float64(i)*66.0
+		reflV := rw["HyperPBRW/FieldRead/"+name+"/hyperpb-reflect"]
+		typV := rw["HyperPBRW/FieldRead/"+name+"/hyperpb-typed"]
+		goV := rw["HyperPBRW/FieldRead/"+name+"/go-struct"]
+		maxV := math.Max(reflV.ns, math.Max(typV.ns, goV.ns))
+
+		s.text(lX+16, gy+10, name, "start", 10.8, "#111827", true)
+		s.text(lX+lW-16, gy+10, fmt.Sprintf("Tier 3 %.1f× faster than protoreflect (3 → 0 allocs)", reflV.ns/typV.ns), "end", 9.4, colTier3, true)
+
+		bars := []struct {
+			lbl  string
+			v    benchVal
+			col  string
+			bold bool
+		}{
+			{"protoreflect", reflV, colHPFall, false},
+			{"Tier 3 typed", typV, colTier3, true},
+			{"Go struct", goV, colStruct, false},
+		}
+		bx0 := lX + 106
+		barMaxW := 260.0
+		for j, b := range bars {
+			by := gy + 15 + float64(j)*15.5
+			s.text(bx0-8, by+9.5, b.lbl, "end", 9.4, "#475569", b.bold)
+			bw := math.Max((b.v.ns/maxV)*barMaxW, 4)
+			s.rect(bx0, by, bw, 11.5, b.col, 2.5)
+			note := fmt.Sprintf("%s (%.0f allocs · %s)", humanNs(b.v.ns), b.v.allocs, humanBytes(b.v.B))
+			s.text(bx0+bw+7, by+9.5, note, "start", 9.4, "#1e293b", b.bold)
+		}
+	}
+
+	// RIGHT PANEL TOP: Full RoundTrip across all 5 scenarios (y = 94..480)
 	const rX, rW = 592.0, 520.0
-	const rTopH = 382.0
+	const rTopH = 386.0
 	s.rectStroke(rX, pY, rW, rTopH, "#f8fafc", "#e2e8f0", 1, 8)
 	s.text(rX+16, pY+23, "2. Full RoundTrip: Marshal + Unmarshal", "start", 13, "#111827", true)
-	s.text(rX+rW-16, pY+23, "1.6×–2.6× vs vtproto", "end", 10.5, colHPApp, true)
+	s.text(rX+rW-16, pY+23, "1.6×–2.7× vs vtproto", "end", 10.5, colHPApp, true)
 	s.line(rX+16, pY+33, rX+rW-16, pY+33, "#e2e8f0", 1, false)
 
 	for i, scen := range sc {
@@ -972,12 +1018,13 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 		}
 	}
 
-	// RIGHT PANEL BOTTOM: Tier 2 Read-Modify-Write (y = 492..704)
+	// RIGHT PANEL BOTTOM: Tier 2 vs Tier 3 Read-Modify-Write (y = 494..816)
 	const rBotY = pY + rTopH + 14
-	const rBotH = pH - rTopH - 14
+	const rBotH = pBottom - rBotY
 	s.rectStroke(rX, rBotY, rW, rBotH, "#f8fafc", "#e2e8f0", 1, 8)
-	s.text(rX+16, rBotY+23, "3. Tier 2 Read-Modify-Write (Unmarshal → Mutate → Marshal)", "start", 12.5, "#111827", true)
-	s.line(rX+16, rBotY+33, rX+rW-16, rBotY+33, "#e2e8f0", 1, false)
+	s.text(rX+16, rBotY+22, "3. Read-Modify-Write: Tier 2 vs Tier 3 Typed", "start", 12.5, "#111827", true)
+	s.text(rX+rW-16, rBotY+22, "0 allocs · beats vtproto", "end", 10.2, colTier3, true)
+	s.line(rX+16, rBotY+32, rX+rW-16, rBotY+32, "#e2e8f0", 1, false)
 
 	rmwScens := []struct {
 		name, desc string
@@ -986,14 +1033,15 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 		{"LogEntry", "mutate string + map upsert (20→21 keys)"},
 	}
 	for i, rs := range rmwScens {
-		gy := rBotY + 44 + float64(i)*82.0
+		gy := rBotY + 42 + float64(i)*124.0
 		pbV := rw["HyperPBRW/ReadModifyWrite/"+rs.name+"/protobuf"]
 		vtV := rw["HyperPBRW/ReadModifyWrite/"+rs.name+"/vtprotobuf"]
-		rwV := rw["HyperPBRW/ReadModifyWrite/"+rs.name+"/hyperpb-rw-arena"]
-		maxV := math.Max(pbV.ns, math.Max(vtV.ns, rwV.ns))
+		t2V := rw["HyperPBRW/ReadModifyWrite/"+rs.name+"/hyperpb-rw-arena"]
+		t3V := rw["HyperPBRW/ReadModifyWrite/"+rs.name+"/hyperpb-rw-typed"]
+		maxV := math.Max(pbV.ns, math.Max(vtV.ns, math.Max(t2V.ns, t3V.ns)))
 
 		s.text(rX+16, gy+10, rs.name, "start", 11, "#111827", true)
-		s.text(rX+rW-16, gy+10, rs.desc, "end", 9.5, "#64748b", false)
+		s.text(rX+rW-16, gy+10, fmt.Sprintf("%s · Tier 3 %.2f× vs vtproto", rs.desc, vtV.ns/t3V.ns), "end", 9.4, colTier3, true)
 
 		bars := []struct {
 			lbl  string
@@ -1003,21 +1051,26 @@ func chartHyperPBRW(sc []*scenario, machine, path string, rw map[string]benchVal
 		}{
 			{"official", pbV, colOff, false},
 			{"vtprotobuf", vtV, colVT, false},
-			{"rw-arena", rwV, colHPApp, true},
+			{"Tier 2 (refl)", t2V, colHPApp, false},
+			{"Tier 3 (typed)", t3V, colTier3, true},
 		}
-		bx0 := rX + 86
-		barMaxW := 240.0
+		bx0 := rX + 96
+		barMaxW := 230.0
 		for j, b := range bars {
-			by := gy + 16 + float64(j)*18.0
-			s.text(bx0-8, by+11, b.lbl, "end", 9.8, "#475569", b.bold)
+			by := gy + 17 + float64(j)*22.0
+			s.text(bx0-8, by+11, b.lbl, "end", 9.6, "#475569", b.bold)
 			bw := math.Max((b.v.ns/maxV)*barMaxW, 4)
-			s.rect(bx0, by, bw, 13.5, b.col, 2.5)
+			s.rect(bx0, by, bw, 14.5, b.col, 2.5)
 			note := fmt.Sprintf("%s (%.0f allocs · %s)", humanNs(b.v.ns), b.v.allocs, humanBytes(b.v.B))
-			s.text(bx0+bw+7, by+11, note, "start", 9.5, "#1e293b", b.bold)
+			s.text(bx0+bw+7, by+11, note, "start", 9.4, "#1e293b", b.bold)
 		}
 	}
 
-	footer(s, W, float64(H), "tillknuesting/hyperpb-go (protoreflect dynamic API; manual Shared.Free() in arena mode). Raw: results/hyperpb-rw.txt.", machine)
+	// Highlight pill at bottom of Panel 3
+	s.rectStroke(rX+16, pBottom-28, rW-32, 20, "#eff6ff", "#bfdbfe", 1, 5)
+	s.text(rX+rW/2, pBottom-14.5, "MustBind[S]: binds offsets once → 0 reflection, 0 allocs, beats vtproto on both", "middle", 9.3, "#1d4ed8", true)
+
+	footer(s, W, float64(H), "tillknuesting/hyperpb-go (Tier 1–3; manual Shared.Free() in arena). Raw: results/hyperpb-rw.txt.", machine)
 	return s.done(path)
 }
 

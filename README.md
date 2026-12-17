@@ -22,7 +22,7 @@ to a 134 KB batch.
 | **Fastest Protobuf overall** (zero codegen, large schemas `N ≫ 10` types) | **`protobuf-fast`** ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go)) | **#1 round-trip in 4/5 scenarios** (**4.5×–15.0×** vs stdlib JSON; up to **28% faster** than `vtprotobuf` single-type and **2.96× faster** at 256 types); **5×–20× fewer decode allocs**; **44 KiB** `O(1)` VM `.text`; 100% UTF-8 & `Reset()`. | Fork of `google.golang.org/protobuf` (upstream PRs [#125–#128](https://github.com/protocolbuffers/protobuf-go/pull/128) open). |
 | **Proxies / routers / partial reads** (forward untouched submessages) | **Protobuf `API_OPAQUE` + `[lazy = true]`** *(best with `protobuf-fast`)* | **14.6× faster** than Stock Open (`LargeBatch` Proxy RT: **364 µs / 6 allocs** vs 5,308 µs / 17,874 allocs; **4.8× faster** than `vtprotobuf`). | Slower if every caller always reads all nested fields; requires Opaque API. |
 | **Read-only dynamic ingestion / validation / transcoding** (`protoreflect`) | **`hyperpb-go`** (`buf.build/go/hyperpb`, reused `Shared` arena + `WithAllowAlias`) | **0 allocs/op** decode (**1.15 µs** SmallEvent, **3.20 µs** MediumOrder, **444 µs** LargeBatch, **1.12 GB/s** Telemetry); `O(1)` VM immune to L1i thrashing. | Upstream v0.1.3 is read-only (`Set` panics, generic `proto.Marshal` fallback); `Shared.Free()` requires manual lifetime care; avoid v0.1.3 PGO on `repeated string`. |
-| **Dynamic read/write Protobuf, enrichment proxies & fast dynamic Marshal** (`protoreflect`) | **`hyperpb-rw`** ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go), reused `Shared` arena + `MarshalAppend`) | **5×–13× faster Marshal** than stock `hyperpb` (**837 ns** SmallEvent, **2.97 µs** LogEntry @ 595 MB/s, **58.7 µs** Telemetry @ 614 MB/s, 0 allocs); **1.6×–2.6× faster RoundTrip** than `vtprotobuf` (0 allocs); **2.15× faster Read-Modify-Write** on `LogEntry` (**10.95 µs / 1 alloc** vs 23.6 µs / 60 allocs). | Dynamic `protoreflect` API (no typed Go structs); `Shared.Free()` requires manual lifetime care in arena mode; passes Google's `prototest.Message` suite (12 types) & `-race`. |
+| **Dynamic read/write Protobuf, enrichment proxies & zero-alloc typed handles** | **`hyperpb-rw`** ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go), `Shared` arena + `MarshalAppend` + Tier 3 `MustBind[S]`) | **4.7×–13.1× faster Marshal** than stock `hyperpb` (**830 ns** SmallEvent, **3.05 µs** LogEntry @ 580 MB/s, **58.9 µs** Telemetry @ 612 MB/s, 0 allocs); **1.6×–2.7× faster RoundTrip** than `vtprotobuf` (0 allocs); **Tier 3 `MustBind[S]`** makes field reads **6.7×–7.8× faster** than `protoreflect` (0 allocs) and beats `vtprotobuf` on Read-Modify-Write for **both `SmallEvent` (2.60 µs, 0 allocs, 1.31×) and `LogEntry` (9.87 µs, 0 allocs, 2.48×)**! | Uses typed field handles (`f.Page.Set(m, ...)`) or `protoreflect` instead of generated Go structs; `Shared.Free()` requires manual lifetime care in arena mode; passes Google's `prototest.Message` suite (12 types) & `-race`. |
 | **Numeric / IoT time-series arrays** (packed floats & ints) | **Any binary Protobuf** (`protobuf-fast`, official `protobuf`, `vtprotobuf`, or `hyperpb-arena`) | **12×–15× faster** round-trip than stdlib JSON (**1.12 GB/s** zero-copy decode in `hyperpb-arena`); packed scalars skip decimal formatting. | JSON loses badly whenever numbers dominate the payload. |
 | **Avoid on hot paths** | **`protojson`** & unoptimized stock **`google.golang.org/protobuf`** | `protojson` is **2×–4× slower than stdlib JSON**; stock `protobuf` loses to `goccy` JSON on 4/5 payloads due to reflective maps & two-pass marshaling. | Great for debugging, config, or cold control planes — not high-RPS data planes. |
 
@@ -57,8 +57,8 @@ to a 134 KB batch.
   (1.15 µs SmallEvent, 3.20 µs MediumOrder, 32.2 µs Telemetry @ 1.1 GB/s) when
   reusing `hyperpb.Shared` + `WithAllowAlias(true)`. See
   [Reference: `hyperpb-go` (read-only dynamic Unmarshal)](#reference-hyperpb-go-read-only-dynamic-unmarshal).
-- **Update — we forked `hyperpb-go` to add single-pass Marshal + full GC-safe mutation ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go), `hyperpb-rw`):**
-  by tagging mutated arena strings/bytes with bit 63 of `zc.Range` (0 GC write barriers), adding tombstone deletion (`0x7e`) & resizing to `swiss.Table`, copy-on-write lists, and a single-pass table-driven backward marshaler (`ProtoMethods().Marshal` with `Size == nil`), **`hyperpb-rw`** cuts Marshal latency **5×–13×** vs upstream `v0.1.3`, beats `vtprotobuf` codegen on **4 of 5 Marshal payloads** with zero codegen, beats `vtprotobuf` on **all 5 RoundTrips** (**1.62×–2.57×**, **0 allocs** in arena mode), and runs a full `LogEntry` Read-Modify-Write pipeline **2.15× faster than `vtprotobuf`** (**10.95 µs / 1 alloc** vs 23.6 µs / 60 allocs) while passing Google's official `prototest.Message` suite. See [Update: Forking `hyperpb-go` for Read/Write + Fast Marshal](#update-forking-hyperpb-go-for-readwrite--fast-marshal-tillknuestinghyperpb-go).
+- **Update — we forked `hyperpb-go` to add single-pass Marshal, full GC-safe mutation, and Tier 3 zero-reflection typed field handles ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go), `hyperpb-rw`):**
+  by tagging mutated arena strings/bytes with bit 63 of `zc.Range` (0 GC write barriers), adding tombstone deletion (`0x7e`) & resizing to `swiss.Table`, copy-on-write lists, a single-pass table-driven backward marshaler (`ProtoMethods().Marshal` with `Size == nil`), and compile-once typed field handles (`hyperpb.MustBind[S](ty)` with stenciled non-generic SwissTable lookups), **`hyperpb-rw`** cuts Marshal latency **4.7×–13.1×** vs upstream `v0.1.3`, beats `vtprotobuf` on **all 5 RoundTrips** (**1.6×–2.7×**, **0 allocs** in arena mode), makes pure field reads **6.7×–7.8× faster than `protoreflect`** (`3 → 0 allocs`), and runs full Read-Modify-Write at **0 allocs/op** — beating `vtprotobuf` codegen on **both `SmallEvent` (2.60 µs vs 3.40 µs, 1.31×) and `LogEntry` (9.87 µs vs 24.45 µs, 2.48×)** while passing Google's official `prototest.Message` suite. See [Update: Forking `hyperpb-go` for Read/Write + Fast Marshal + Tier 3 Typed Handles](#update-forking-hyperpb-go-for-readwrite--fast-marshal--tier-3-typed-handles-tillknuestinghyperpb-go).
 - **Among upstream production Protobuf options, `vtprotobuf` (codegen) is the fastest off-the-shelf pick**:
   **3.5×–12.4× faster than stdlib JSON and ~2× faster than goccy**, with a
   flat **2 allocs/op** to marshal anything — and with a reused output buffer
@@ -451,36 +451,39 @@ Key takeaways from measuring `hyperpb-go` on the exact same payloads and Pi 4 ha
 3. **Both table-driven VMs crush `vtprotobuf` under L1i cache pressure:** across 512 distinct message types (`benchmarks/icache`, `-cpu=1`), `hyperpb`'s `199 KiB` VM stays nearly flat (`6.34 → 7.27 µs`, overtaking `vtprotobuf` at `N = 128`), `hyperpb-arena` stays at `1.39 → 1.89 µs` (`0 allocs`), and `protobuf-fast` (`44 KiB` VM) beats both `vtprotobuf` and default `hyperpb` at every `N = 1..512` (`4.12 → 6.14 µs`).
 4. **Correctness note (`hyperpb v0.1.3`):** we also tested `hyperpb`'s experimental online PGO (`Recompile(profile)`), which failed our `TestReferenceCodecs` `proto.Equal` check on `MediumOrder` and `LogEntry` by prepending empty strings to `repeated string tags` — so only the 100%-passing `hyperpb` and `hyperpb-arena` modes are benchmarked above.
 
-### Update: Forking `hyperpb-go` for Read/Write + Fast Marshal ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go))
+### Update: Forking `hyperpb-go` for Read/Write + Fast Marshal + Tier 3 Typed Handles ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go))
 
-A natural follow-up question: *why is `hyperpb-go` read-only, and can we add fast Marshal and full GC-safe mutation without slowing down its parser?*
+A natural follow-up question: *why is `hyperpb-go` read-only, and can we add fast Marshal, full GC-safe mutation, and zero-reflection typed accessors without slowing down its parser?*
 
-Upstream `hyperpb` keeps message slabs pointer-free (`xunsafe.StoreNoWB`, zero GC write barriers) and stores strings/bytes as `zc.Range` offsets into one input buffer. In our fork [`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go) (raw output: [results/hyperpb-rw.txt](results/hyperpb-rw.txt), run on the same Pi 4 & Go 1.27.4 with the exact same `bench/` harness), we added two layers with **0% Unmarshal overhead**:
+Upstream `hyperpb` keeps message slabs pointer-free (`xunsafe.StoreNoWB`, zero GC write barriers) and stores strings/bytes as `zc.Range` offsets into one input buffer. In our fork [`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go) (raw output: [results/hyperpb-rw.txt](results/hyperpb-rw.txt), run on the same Pi 4 & Go 1.27.4 with the exact same `bench/` harness), we added three layers with **0% Unmarshal overhead**:
 
 - **Tier 1 (Single-Pass Backward Marshal):** Precompiled ascending-field `MarshalFields` table + pooled backward encoder wired into `ProtoMethods().Marshal` (`Size == nil`, so standard `proto.Marshal` skips the `Size()` pass automatically), plus `m.Marshal()`, `m.MarshalDeterministic()`, `m.MarshalAppend(dst)`, SWAR copy+UTF-8 validation, and SWAR bitmask iteration in `swiss.Table.All()`.
 - **Tier 2 (Full GC-Safe `protoreflect` Mutation):** Bit-63 arena-tagged `zc.Range` (`AllocString`/`AllocBytes` inside `Shared.arena`, 0 GC write barriers), COW `mutableList`, tombstone-deleting (`0x7e`) & resizing `mutableMap`, cross-arena deep-copy `adoptMessage`, and zero-alloc `xprotoreflect` extractors — passing Google's official `prototest.Message` conformance suite across 12 message types (including all 192 map types, groups, extensions, and `FileDescriptorProto`), `proto.Clone`/`proto.Merge`, GC stress, and `-race`.
+- **Tier 3 (Zero-Reflection Typed Field Handles & `MustBind[S]`):** Binds compiled byte offsets, presence bits, and storage layouts once at startup into typed Go handles (`ScalarField[T]` including generated enums, `BoolField`, `StringField`, `BytesField`, `MessageField`, list handles, and string/int SwissTable map handles backed by stenciled non-generic `swiss.LookupFuncU64x*` / `DeleteFuncU64x*`). Eliminates `protoreflect.Value` / `&mutableMap` boxing completely — cutting pure field reads **6.7×–7.8×** (`3 → 0 allocs`) and bringing full Read-Modify-Write down to **0 allocs/op**, beating `vtprotobuf` codegen on **both** `SmallEvent` and `LogEntry`!
 
-![Forking hyperpb-go for Read/Write & Fast Marshal](charts/hyperpb-rw.svg?v=7)
+![Forking hyperpb-go: Read/Write, Fast Marshal & Tier 3 Typed Handles](charts/hyperpb-rw.svg?v=8)
 
 | Marshal (ns/op, allocs) | Stock `hyperpb v0.1.3` fallback | Official `v1.36.12` | `vtprotobuf` (codegen) | `protobuf-fast` (drop-in VM) | `hyperpb-rw` (`m.Marshal()`) | `hyperpb-rw` (`MarshalAppend`) |
 |---|--:|--:|--:|--:|--:|--:|
-| **SmallEvent** (155 B) | 6,421 | 4,671 (14) | 1,269 (2) | 1,073 (2) | **1,038 (1)** | **837 (0)** |
-| **MediumOrder** (481 B) | 22,542 | 11,222 (26) | 3,040 (2) | 2,938 (2) | 3,481 (1) | **2,787 (0)** |
-| **LargeBatch** (78,836 B) | 4,252,183 | 2,168,777 (6,002) | 499,770 (2) | **360,383 (2)** | 479,882 (1) | 426,236 (0) |
-| **Telemetry** (36,039 B) | 773,105 | 97,606 (2) | 113,982 (2) | 71,329 (2) | 86,009 (1) | **58,735 (0 · 614 MB/s)** |
-| **LogEntry** (1,766 B) | 24,402 | 24,310 (82) | 6,592 (2) | 5,309 (2) | **5,022 (1)** | **2,967 (0 · 595 MB/s)** |
+| **SmallEvent** (155 B) | 6,421 | 4,671 (14) | 1,269 (2) | 1,073 (2) | **1,052 (1)** | **830 (0)** |
+| **MediumOrder** (481 B) | 22,542 | 11,222 (26) | 3,040 (2) | 2,938 (2) | 3,548 (1) | **2,746 (0)** |
+| **LargeBatch** (78,836 B) | 4,252,183 | 2,168,777 (6,002) | 499,770 (2) | **360,383 (2)** | **495,581 (1)** | 435,232 (0) |
+| **Telemetry** (36,039 B) | 773,105 | 97,606 (2) | 113,982 (2) | 71,329 (2) | 90,413 (1) | **58,927 (0 · 612 MB/s)** |
+| **LogEntry** (1,766 B) | 24,402 | 24,310 (82) | 6,592 (2) | 5,309 (2) | **5,168 (1)** | **3,047 (0 · 580 MB/s)** |
 
-| Full RoundTrip & Tier 2 Read-Modify-Write (ns/op, allocs) | Official `v1.36.12` | `vtprotobuf` (codegen) | `protobuf-fast` (drop-in VM) | `hyperpb-rw` (default) | `hyperpb-rw-arena` (0 allocs) |
+| Full RoundTrip, Read-Modify-Write & FieldRead (ns/op, allocs) | Official `v1.36.12` | `vtprotobuf` (codegen) | `protobuf-fast` (drop-in VM) | `hyperpb-rw` Tier 2 (`protoreflect`) | **`hyperpb-rw` Tier 3 (`MustBind[S]`, 0 allocs)** |
 |---|--:|--:|--:|--:|--:|
-| **RoundTrip — SmallEvent** | 12,299 | 3,608 (13) | 3,746 (5) | 6,028 (6) | **2,175 (0)** |
-| **RoundTrip — MediumOrder** | 33,564 | 12,573 (52) | 11,959 (11) | 13,586 (7) | **6,316 (0)** |
-| **RoundTrip — LargeBatch** | 5,574,161 | 1,732,444 (5,874) | 1,513,833 (1,088) | 1,449,700 (18) | **912,144 (0)** |
-| **RoundTrip — Telemetry** | 219,004 | 249,054 (6) | 205,591 (6) | 216,454 (6) | **92,960 (0)** |
-| **RoundTrip — LogEntry** | 64,852 | 23,213 (61) | 18,083 (8) | 25,415 (8) | **8,958 (0)** |
-| **Read-Modify-Write — SmallEvent** *(mutate string + map upsert)* | 12,568 (41) | **3,414 (12)** | — | — | 3,806 (**1 alloc · 49 B**) |
-| **Read-Modify-Write — LogEntry** *(mutate string + map upsert)* | 64,195 (225) | 23,574 (60) | — | — | **10,950 (1 alloc · 48 B · 2.15× vs vtproto)** |
+| **RoundTrip — SmallEvent** | 12,299 | 3,608 (13) | 3,746 (5) | **2,248 (0 · arena)** | — |
+| **RoundTrip — MediumOrder** | 33,564 | 12,573 (52) | 11,959 (11) | **6,691 (0 · arena)** | — |
+| **RoundTrip — LargeBatch** | 5,574,161 | 1,732,444 (5,874) | 1,513,833 (1,088) | **924,314 (0 · arena)** | — |
+| **RoundTrip — Telemetry** | 219,004 | 249,054 (6) | 205,591 (6) | **93,142 (0 · arena)** | — |
+| **RoundTrip — LogEntry** | 64,852 | 23,213 (61) | 18,083 (8) | **9,385 (0 · arena)** | — |
+| **Read-Modify-Write — SmallEvent** *(mutate string + map upsert)* | 13,253 (41) | 3,398 (12) | — | 3,813 (1 · 48 B) | **2,599 (0 allocs · 1.31× vs vtproto!)** |
+| **Read-Modify-Write — LogEntry** *(mutate string + map upsert)* | 63,579 (225) | 24,450 (60) | — | 11,026 (1 · 49 B) | **9,868 (0 allocs · 2.48× vs vtproto!)** |
+| **FieldRead — SmallEvent** *(6 fields + 1 map lookup)* | *45.3 ns (Go struct)* | *45.3 ns (Go struct)* | *45.3 ns (Go struct)* | 1,282 (3 · 64 B) | **192.1 (0 allocs · 6.67× vs refl)** |
+| **FieldRead — LogEntry** *(6 fields + 1 map lookup)* | *50.7 ns (Go struct)* | *50.7 ns (Go struct)* | *50.7 ns (Go struct)* | 1,448 (3 · 104 B) | **186.7 (0 allocs · 7.76× vs refl)** |
 
-*(Reproduce with `go work` pointing `buf.build/go/hyperpb` at a local clone of `tillknuesting/hyperpb-go` and running `go test ./bench -run=^$ -bench=BenchmarkHyperPBRW -benchmem -benchtime=500ms -count=3`.)*
+*(Reproduce with `go work` pointing `buf.build/go/hyperpb` at a local clone of `tillknuesting/hyperpb-go` and running `go test -tags=hyperpbrw ./bench -run=^$ -bench=BenchmarkHyperPBRW -benchmem -benchtime=500ms -count=3`.)*
 
 ## Decision guide
 
@@ -490,7 +493,7 @@ Upstream `hyperpb` keeps message slabs pointer-free (`xunsafe.StoreNoWB`, zero G
 | Internal JSON service, want a free 2–3× | `goccy/go-json` | drop-in API, 2.2–2.7× round-trip, 2 marshal allocs |
 | Internal RPC/events, CPU-bound | Protobuf + **`vtprotobuf`** or **`protobuf-fast`** | 2× over best JSON, 5× over stdlib; `protobuf-fast` matches/beats `vtprotobuf` with 0 codegen & 119× smaller `.text` |
 | Read-only dynamic Protobuf ingestion / validation / transcoding | **`hyperpb-go`** (`buf.build/go/hyperpb`) | pure-Go dynamic TDP VM (`protoreflect`), 0-alloc reused arena decode (1.1 GB/s Telemetry, 444 µs LargeBatch); no mutation or fast Marshal |
-| Dynamic read/write Protobuf, enrichment proxies, schema-agnostic gateways | **`hyperpb-rw`** ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go)) | same 0-alloc arena VM + 5×–13× faster single-pass backward Marshal + full GC-safe `protoreflect` mutation (2.15× faster LogEntry Read-Modify-Write than `vtprotobuf`, 1 alloc/op) |
+| Dynamic read/write Protobuf, enrichment proxies, schema-agnostic gateways | **`hyperpb-rw`** ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go)) | same 0-alloc arena VM + 4.7×–13.1× faster single-pass backward Marshal + GC-safe `protoreflect` mutation + Tier 3 `MustBind[S]` zero-reflection typed handles (**0-alloc** Read-Modify-Write beating `vtprotobuf` 1.31× on `SmallEvent` and 2.48× on `LogEntry`; 6.7×–7.8× faster reads than `protoreflect`) |
 | Numeric/telemetry/streaming data | Protobuf (either runtime) | 5–13× over JSON; packed scalars |
 | Bandwidth-bound, uncompressed | Protobuf | 50–70% of JSON size on structured data |
 | Bandwidth-bound, already gzip/zstd | either | compressed sizes within ~10%, JSON sometimes smaller |
