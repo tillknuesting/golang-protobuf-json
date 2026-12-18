@@ -12,7 +12,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 |---|---|---|---|
 | **Public HTTP / browser APIs (JSON)** | **`goccy/go-json`** *(or `sonic` on x86_64)* | **2.2×–2.8×** faster than `encoding/json`, flat **2 marshal allocs/op** (`encoding/json/v2` is only 1.1×–1.2×). | Still 2×–5× slower than fast Protobuf (6×–15× slower on numeric arrays). |
 | **Production upstream Protobuf** *(small schema count, zero forks)* | **`vtprotobuf`** *(+ `MarshalToSizedBufferVT` reuse)* | **3.5×–12.4×** vs stdlib JSON; **0 allocs** & ~2× faster Marshal with buffer reuse (`SmallEvent` 661 ns). | Skips Proto3 UTF-8 & `Reset()`; `O(N)` codegen (**5.1 MiB** @ 512 types) thrashes L1i/L2; no `API_OPAQUE`. |
-| **Fastest drop-in Go structs** *(large schemas, GC-managed, zero codegen)* | **`protobuf-fast`** ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go)) | **#1 drop-in struct round-trip in 4/5 payloads** (**4.5×–15.0×** vs stdlib JSON); **2.96× faster** than `vtprotobuf` at 256 types (**44 KiB** VM `.text`); **5×–20× fewer decode allocs**; 100% UTF-8 & `Reset()`. | Fork of `google.golang.org/protobuf` (upstream PRs [#125–#128](https://github.com/protocolbuffers/protobuf-go/pull/128)). |
+| **Fastest drop-in Go structs** *(large schemas, GC-managed, zero codegen)* | **`protobuf-fast`** ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) [`v1.37.0-rc.1.fast.2`](https://github.com/tillknuesting/protobuf-go/releases/tag/v1.37.0-rc.1.fast.2)) | **#1 drop-in struct round-trip in 4/5 payloads** (**4.5×–15.0×** vs stdlib JSON); **2.96× faster** than `vtprotobuf` at 256 types (**44 KiB** VM `.text`); **1.30×–4.61×** on real CNCF `.pb.go` schemas (`etcd`, `Cilium`, `containerd`, `OTel`); **5×–20× fewer decode allocs**; 100% UTF-8 & `Reset()`. | 1-line `go.mod` `replace` fork (5/5 CI, 1.06M+ fuzz execs; upstream PRs [#125–#128](https://github.com/protocolbuffers/protobuf-go/pull/128)). |
 | **Pass-through proxies / routers** *(forward untouched nested messages)* | **`protobuf-fast` + `API_OPAQUE` `[lazy = true]`** | `LargeBatch` Proxy RT: **364 µs / 6 allocs** (**14.6×** vs stock Open, **4.8×** vs `vtprotobuf`, **2.5×** vs full-decode `hyperpb-rw`). | Only wins when callers skip reading nested submessages. |
 | **Read-only dynamic ingestion / validation** (`protoreflect`) | **`hyperpb-go`** (`buf.build/go/hyperpb`, reused `Shared` + alias) | **0 allocs/op** decode (**1.15 µs** SmallEvent, **444 µs** LargeBatch, **1.12 GB/s** Telemetry); `O(1)` VM. | Upstream v0.1.3 is read-only (`Set` panics, slow reflection Marshal); manual `Shared.Free()`; avoid v0.1.3 PGO on `repeated string`. |
 | **Fastest end-to-end R/W pipeline** *(request-scoped, 0 allocs, zero codegen)* | **`hyperpb-rw`** ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go), `Shared` + `MarshalAppend` + `MustBind[S]`) | **#1 overall RoundTrip (1.6×–2.7× vs `vtproto`, 0 allocs)** & **Read-Modify-Write (`SmallEvent` 2.58 µs / 1.25× vs `vtproto`, `LogEntry` 9.71 µs / 2.35× vs `vtproto`, 0 allocs)**; 100% UTF-8; hardened & 72k fuzz execs. | Experimental fork; manual `Shared.Free()` lifetime; typed handles (`f.Page.Get(m)`) instead of Go structs (~4× slower pure in-memory field reads than Go structs). |
@@ -173,6 +173,40 @@ In our fork **[`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hype
 The [`arena/`](arena/) submodule benchmarks official `protobuf-go` patched for `GOEXPERIMENT=arenas` (`results/arena.txt`): **allocations drop 23–45%, but latency gets 6–28% *slower*** (`SmallEvent` 8.6 → 11.1 µs, `LargeBatch` 3.68 → 3.89 ms). Why? Standard Go `map`s and slice backings cannot be arena-allocated, while `arena.Free` pays MiB-chunk zeroing/`madvise` overhead — which is exactly why `hyperpb`'s custom pointer-free slabs + arena SwissTables succeed where stdlib arenas stalled.
 
 ![Protobuf unmarshal: heap vs arena experiment](charts/arena.svg?v=6)
+
+---
+
+## Real-World CNCF Production Validation (`etcd`, `Cilium`, `containerd`, `OpenTelemetry Go`)
+
+To test whether a 1-line `go.mod` `replace` (`v1.37.0-rc.1.fast.2`, zero repo edits) holds up outside synthetic schemas, we benchmarked four flagship CNCF Go codebases that actively use `google.golang.org/protobuf v1.36.12` (verified via `go.mod` & `.pb.go` — excluding `gogo/protobuf` repos like Kubernetes/Prometheus) on **both** their unmodified built-in benchmark suites **and** pure-wire serialization of their real production `.pb.go` types ([`results/cncf-real-world.txt`](results/cncf-real-world.txt)):
+
+![Real-World CNCF Production Workloads: Stock v1.36.12 vs protobuf-fast](charts/cncf-real-world.svg?v=1)
+
+| CNCF Project & Real Workload (`-cpu=1`, median of 3) | Stock `v1.36.12` | **`protobuf-fast` (`v1.37.0-rc.1.fast.2`)** | Speedup | Allocs (`S → F`) |
+|---|--:|--:|--:|--:|
+| **`containerd`** `ListContainersResponse` *(50 CRI containers)* — **Marshal** | 649.7 µs | **141.0 µs** | **4.61×** | **1,401 → 1** |
+| **`containerd`** `ListContainersResponse` *(50 CRI containers)* — **Unmarshal** | 978.3 µs | **347.2 µs** | **2.82×** | **2,858 → 174** |
+| **`otel-go`** `ExportTraceServiceRequest` *(50 Spans)* — **Marshal / Unmarshal** | 285.5 / 731.8 µs | **115.5 / 417.7 µs** | **2.47× / 1.75×** | **1,739 → 697** |
+| **`otel-go`** `ExportLogsServiceRequest` *(50 Records)* — **Marshal / Unmarshal** | 251.6 / 611.5 µs | **102.6 / 350.3 µs** | **2.45× / 1.75×** | **1,478 → 632** |
+| **`cilium`** Hubble `flow.Flow` *(L3/L4)* — **Marshal / Unmarshal** | 9.37 / 22.06 µs | **5.23 / 15.79 µs** | **1.79× / 1.40×** | **58 → 19** |
+| **`etcd`** `RangeResponse` *(100 K8s Pod KVs)* — **Marshal / Unmarshal** | 119.2 / 206.9 µs | **79.7 / 159.2 µs** | **1.50× / 1.30×** | **310 → 207** |
+| **`otel-go`** `ExportMetricsServiceRequest` *(20 Histograms)* — **Marshal / Unmarshal** | 56.6 / 140.1 µs | **38.6 / 95.8 µs** | **1.47× / 1.46×** | **314 → 142** |
+| *Built-in e2e:* **`otel-go`** `otlploghttp/BenchmarkExporterExportLogs` *(HTTP + OTLP)* | 700.4 µs | **551.8 µs** | **1.27×** | **562 → 304** |
+| *Built-in e2e:* **`etcd`** `mvcc/BenchmarkStoreRangeKey100` *(full BoltDB + MVCC)* | 398.1 µs | **343.3 µs** | **1.16×** | 719 → 719 |
+| *Built-in e2e:* **`etcd`** `txn/BenchmarkRange` *(1k keys desc, BoltDB + sort)* | 3.73 ms | **3.33 ms** | **1.12×** | 7,034 → 7,034 |
+| *Built-in e2e:* **`otel-go`** `otlpmetrichttp/BenchmarkExporterExportMetrics` *(HTTP)* | 561.4 µs | **504.9 µs** | **1.11×** | **454 → 411** |
+| *Built-in e2e:* **`etcd`** `wal/BenchmarkWrite100EntryBatch1000` *(Raft WAL + CRC32)* | 2.42 µs | **2.25 µs** | **1.08×** | 4 → 4 |
+
+*(Amdahl's Law reality check: `cilium`'s `BenchmarkIdentityUpdateToXDSServer` and `containerd`'s 64 MiB raw blob `BenchmarkRead` each move **1.02×** because ~95%+ of runtime is spent in policy calculation or raw `memcpy`/HTTP2 framing rather than Protobuf.)*
+
+### Why Real CNCF Schemas Mattered: Catching & Fixing Two FastVM Bugs (`fast.1 → fast.2`)
+
+Running unmodified CNCF schemas caught two subtle performance bugs in `v1.37.0-rc.1.fast.1` that synthetic flat schemas never triggered — both fixed and verified in **`v1.37.0-rc.1.fast.2`** (1,060,960 fuzz execs, `-race`, `-d=checkptr`, 5/5 green CI):
+
+![Catching & Fixing Two Real-World FastVM Performance Bugs on CNCF Schemas](charts/cncf-debug-story.svg?v=1)
+
+1. **`oneof` / fallback child double-marshal:** `cilium` `flow.Flow` (`Layer4` `oneof`) and OTLP (`AnyValue`/`Metric` `oneof`) aborted `marshalBackward` halfway and redid full 2-pass marshaling (`flow.Flow` Marshal was `0.84×`). Writing `opFallback` and non-backward children in-place into `buf[pos:pos:pos+sz]` (0 allocs + `MarshalUseCachedSize`) plus `opUint64PackedSlice` flipped `flow.Flow` to **1.79×**, `containerd` to **4.61×**, and OTLP Traces/Logs to **2.47× / 2.45×**.
+2. **Small multi-type `decodeArena` slab bloat:** On small payloads with many distinct nested struct types (`otlpmetrichttp`, `cilium Flow`), fixed `[16]T`/`[32]T` tail slabs and 64-slot slice slabs added `+2.1 to +12.7 KiB B/op`. Tail-aware `refillStructSlab(count-k)`, progressive `16 → 32 → 64` slice slabs, `1 KiB` initial string slabs, and skipping slabs on `< 512 B` submessages eliminated the bloat and flipped `otlpmetrichttp` from **0.89× → 1.11×** (`-10.9 KiB B/op`) and `flow.Flow` Unmarshal from **1.02× → 1.40×**.
 
 ---
 

@@ -1,0 +1,645 @@
+# Real-World CNCF Production Benchmark Raw Outputs
+# Hardware: Raspberry Pi 4 Model B (4x Cortex-A72, linux/arm64), Go 1.27.4 / 1.27.5, -cpu=1
+# Comparison: Stock google.golang.org/protobuf v1.36.12 vs tillknuesting/protobuf-go v1.37.0-rc.1.fast.1 & v1.37.0-rc.1.fast.2
+
+==================== wire-stock.txt ====================
+goos: linux
+goarch: arm64
+pkg: example.com/cncfwirebench
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    4875	    119176 ns/op	 316.61 MB/s	   40960 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    5043	    119859 ns/op	 314.80 MB/s	   40960 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    4296	    118168 ns/op	 319.31 MB/s	   40960 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    2868	    205406 ns/op	 183.69 MB/s	   51944 B/op	     310 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    2446	    207412 ns/op	 181.92 MB/s	   51944 B/op	     310 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    2940	    206878 ns/op	 182.39 MB/s	   51944 B/op	     310 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	   61130	      9392 ns/op	  92.74 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	   62036	      9364 ns/op	  93.02 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	   59572	      9371 ns/op	  92.94 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   26228	     22311 ns/op	  39.04 MB/s	    2848 B/op	      58 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   26475	     21970 ns/op	  39.64 MB/s	    2848 B/op	      58 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   26841	     22058 ns/op	  39.49 MB/s	    2848 B/op	      58 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	     874	    649742 ns/op	  62.18 MB/s	   63360 B/op	    1401 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	     841	    656923 ns/op	  61.50 MB/s	   63360 B/op	    1401 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	     921	    641547 ns/op	  62.97 MB/s	   63360 B/op	    1401 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	     594	    977011 ns/op	  41.35 MB/s	  103528 B/op	    2858 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	     586	   1215072 ns/op	  33.25 MB/s	  103528 B/op	    2858 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	     626	    978320 ns/op	  41.30 MB/s	  103528 B/op	    2858 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    1975	    301397 ns/op	  47.47 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    2127	    285111 ns/op	  50.18 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    2104	    285489 ns/op	  50.11 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	     805	    731842 ns/op	  19.55 MB/s	   79576 B/op	    1739 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	     792	    720850 ns/op	  19.85 MB/s	   79576 B/op	    1739 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	     824	    736104 ns/op	  19.43 MB/s	   79576 B/op	    1739 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    2508	    251589 ns/op	  45.49 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    2280	    253520 ns/op	  45.14 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    2448	    251555 ns/op	  45.50 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	     934	    639011 ns/op	  17.91 MB/s	   59920 B/op	    1478 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1008	    611497 ns/op	  18.72 MB/s	   59920 B/op	    1478 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	     979	    608669 ns/op	  18.80 MB/s	   59920 B/op	    1478 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   10000	     56867 ns/op	  82.95 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   10000	     56530 ns/op	  83.44 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   10000	     56649 ns/op	  83.27 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    5008	    141529 ns/op	  33.33 MB/s	   16096 B/op	     314 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    4778	    140129 ns/op	  33.66 MB/s	   16096 B/op	     314 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    5216	    139903 ns/op	  33.72 MB/s	   16096 B/op	     314 allocs/op
+PASS
+ok  	example.com/cncfwirebench	27.008s
+
+==================== wire-fast.txt ====================
+goos: linux
+goarch: arm64
+pkg: example.com/cncfwirebench
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    7610	     78430 ns/op	 481.09 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    7740	     78077 ns/op	 483.26 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    7599	     78438 ns/op	 481.04 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    3468	    167043 ns/op	 225.88 MB/s	   54256 B/op	     207 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    3519	    170642 ns/op	 221.12 MB/s	   54256 B/op	     207 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    3530	    166421 ns/op	 226.73 MB/s	   54256 B/op	     207 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	   53202	     11160 ns/op	  78.05 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	   54106	     11230 ns/op	  77.56 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	   53866	     11126 ns/op	  78.29 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   26947	     21679 ns/op	  40.18 MB/s	    4976 B/op	      19 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   27044	     21737 ns/op	  40.07 MB/s	    4976 B/op	      19 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   27390	     21612 ns/op	  40.30 MB/s	    4976 B/op	      19 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	    2214	    229727 ns/op	 175.86 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	    2517	    243544 ns/op	 165.88 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	    2530	    227724 ns/op	 177.41 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	    1496	    356329 ns/op	 113.38 MB/s	   88928 B/op	     174 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	    1527	    355080 ns/op	 113.78 MB/s	   88928 B/op	     174 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	    1480	    352967 ns/op	 114.46 MB/s	   88928 B/op	     174 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    3104	    195743 ns/op	  73.09 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    2940	    196339 ns/op	  72.86 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    2923	    194251 ns/op	  73.65 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	    1242	    444156 ns/op	  32.21 MB/s	   83640 B/op	     653 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	    1196	    431152 ns/op	  33.18 MB/s	   83640 B/op	     653 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	    1270	    430654 ns/op	  33.22 MB/s	   83640 B/op	     653 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    3532	    170373 ns/op	  67.18 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    3249	    174798 ns/op	  65.48 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    3583	    168225 ns/op	  68.03 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1539	    366500 ns/op	  31.23 MB/s	   64800 B/op	     589 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1431	    357134 ns/op	  32.05 MB/s	   64800 B/op	     589 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1587	    360814 ns/op	  31.72 MB/s	   64800 B/op	     589 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   13846	     41499 ns/op	 113.66 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   14067	     42861 ns/op	 110.05 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   13797	     42158 ns/op	 111.89 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    5193	    112746 ns/op	  41.84 MB/s	   28768 B/op	     134 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    5234	    113783 ns/op	  41.46 MB/s	   28768 B/op	     134 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    4664	    113128 ns/op	  41.70 MB/s	   28768 B/op	     134 allocs/op
+PASS
+ok  	example.com/cncfwirebench	27.839s
+
+==================== wire-fast-v2.txt ====================
+goos: linux
+goarch: arm64
+pkg: example.com/cncfwirebench
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    7350	     79696 ns/op	 473.45 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    7476	     79784 ns/op	 472.93 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Marshal         	    6387	     79665 ns/op	 473.63 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    3141	    159231 ns/op	 236.96 MB/s	   50640 B/op	     207 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    3849	    171736 ns/op	 219.71 MB/s	   50640 B/op	     207 allocs/op
+BenchmarkCNCFRealSchemas/etcd_RangeResponse_100KVs/Unmarshal       	    3214	    157364 ns/op	 239.77 MB/s	   50640 B/op	     207 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	  106484	      5233 ns/op	 166.44 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	  102613	      5224 ns/op	 166.72 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Marshal                 	  108270	      5265 ns/op	 165.44 MB/s	     896 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   37135	     16060 ns/op	  54.23 MB/s	    2944 B/op	      19 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   38130	     15789 ns/op	  55.16 MB/s	    2944 B/op	      19 allocs/op
+BenchmarkCNCFRealSchemas/cilium_HubbleFlow/Unmarshal               	   37394	     15685 ns/op	  55.53 MB/s	    2944 B/op	      19 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	    3996	    142910 ns/op	 282.69 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	    4304	    140096 ns/op	 288.37 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Marshal      	    3854	    141030 ns/op	 286.46 MB/s	   40962 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	    1507	    348270 ns/op	 116.00 MB/s	   88928 B/op	     174 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	    1497	    347225 ns/op	 116.35 MB/s	   88928 B/op	     174 allocs/op
+BenchmarkCNCFRealSchemas/containerd_ListContainers_50/Unmarshal    	    1599	    345197 ns/op	 117.03 MB/s	   88928 B/op	     174 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    5529	    117141 ns/op	 122.13 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    5518	    115467 ns/op	 123.90 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Marshal         	    4606	    114490 ns/op	 124.95 MB/s	   14336 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	    1282	    426567 ns/op	  33.54 MB/s	   76472 B/op	     697 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	    1239	    413670 ns/op	  34.58 MB/s	   76472 B/op	     697 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportTraces_50Spans/Unmarshal       	    1316	    417693 ns/op	  34.25 MB/s	   76472 B/op	     697 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    6136	    102495 ns/op	 111.66 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    5953	    103410 ns/op	 110.68 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Marshal         	    6349	    102634 ns/op	 111.51 MB/s	   12288 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1588	    350302 ns/op	  32.67 MB/s	   60352 B/op	     632 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1495	    348107 ns/op	  32.88 MB/s	   60352 B/op	     632 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportLogs_50Records/Unmarshal       	    1489	    351037 ns/op	  32.60 MB/s	   60352 B/op	     632 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   15307	     38600 ns/op	 122.20 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   15500	     38627 ns/op	 122.12 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Marshal   	   15387	     38468 ns/op	 122.62 MB/s	    4864 B/op	       1 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    5547	     95646 ns/op	  49.32 MB/s	   18560 B/op	     142 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    6160	     95842 ns/op	  49.22 MB/s	   18560 B/op	     142 allocs/op
+BenchmarkCNCFRealSchemas/otel_ExportMetrics_20Histograms/Unmarshal 	    5220	     97528 ns/op	  48.37 MB/s	   18560 B/op	     142 allocs/op
+PASS
+ok  	example.com/cncfwirebench	26.068s
+
+==================== etcd-stock.txt ====================
+goos: linux
+goarch: arm64
+pkg: go.etcd.io/etcd/server/v3/storage/mvcc
+BenchmarkStorePut           	   26664	     20342 ns/op	    2049 B/op	      21 allocs/op
+BenchmarkStorePut           	   33345	     20405 ns/op	    1945 B/op	      22 allocs/op
+BenchmarkStorePut           	   29844	     18852 ns/op	    1995 B/op	      22 allocs/op
+BenchmarkStoreRangeKey1     	   65668	      8496 ns/op	    1032 B/op	      18 allocs/op
+BenchmarkStoreRangeKey1     	   66943	      8454 ns/op	    1032 B/op	      18 allocs/op
+BenchmarkStoreRangeKey1     	   68976	      8490 ns/op	    1032 B/op	      18 allocs/op
+BenchmarkStoreRangeKey100   	    1372	    398098 ns/op	   43259 B/op	     719 allocs/op
+BenchmarkStoreRangeKey100   	    1300	    435979 ns/op	   43260 B/op	     719 allocs/op
+BenchmarkStoreRangeKey100   	    1328	    393317 ns/op	   43259 B/op	     719 allocs/op
+BenchmarkStorePutUpdate     	   28990	     20390 ns/op	    4064 B/op	      21 allocs/op
+BenchmarkStorePutUpdate     	   26306	     20441 ns/op	    3622 B/op	      21 allocs/op
+BenchmarkStorePutUpdate     	   26340	     20650 ns/op	    4113 B/op	      21 allocs/op
+BenchmarkStoreTxnPut        	   30225	     19178 ns/op	    1994 B/op	      22 allocs/op
+BenchmarkStoreTxnPut        	   29822	     19362 ns/op	    2001 B/op	      21 allocs/op
+BenchmarkStoreTxnPut        	   26152	     19211 ns/op	    2020 B/op	      21 allocs/op
+BenchmarkStoreRestoreRevs10 	   15932	     39249 ns/op	    5856 B/op	      47 allocs/op
+BenchmarkStoreRestoreRevs10 	   15466	     38546 ns/op	    5840 B/op	      47 allocs/op
+BenchmarkStoreRestoreRevs10 	   15368	     40088 ns/op	    5849 B/op	      47 allocs/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/storage/mvcc	27.603s
+goos: linux
+goarch: arm64
+pkg: go.etcd.io/etcd/server/v3/etcdserver/txn
+BenchmarkRange/keys_100/no_sort_no_limit     	    1831	    349781 ns/op	   34521 B/op	     727 allocs/op
+BenchmarkRange/keys_100/no_sort_no_limit     	    1644	    345072 ns/op	   34520 B/op	     727 allocs/op
+BenchmarkRange/keys_100/no_sort_no_limit     	    1593	    347973 ns/op	   34520 B/op	     727 allocs/op
+BenchmarkRange/keys_100/no_sort_limit_10     	   10000	     56018 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/no_sort_limit_10     	   10000	     54423 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/no_sort_limit_10     	   10000	     56218 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_ascend_limit_10  	   10000	     54979 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_ascend_limit_10  	   10000	     56685 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_ascend_limit_10  	   10000	     54463 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_descend_limit_10 	    1558	    367950 ns/op	   33752 B/op	     730 allocs/op
+BenchmarkRange/keys_100/key_descend_limit_10 	    1531	    356046 ns/op	   33752 B/op	     730 allocs/op
+BenchmarkRange/keys_100/key_descend_limit_10 	    1576	    359044 ns/op	   33752 B/op	     730 allocs/op
+BenchmarkRange/keys_100/create_ascend_limit_10         	    1450	    351537 ns/op	   33736 B/op	     729 allocs/op
+BenchmarkRange/keys_100/create_ascend_limit_10         	    1629	    355291 ns/op	   33736 B/op	     729 allocs/op
+BenchmarkRange/keys_100/create_ascend_limit_10         	    1566	    356415 ns/op	   33736 B/op	     729 allocs/op
+BenchmarkRange/keys_1000/no_sort_no_limit              	     163	   3636736 ns/op	  340251 B/op	    7031 allocs/op
+BenchmarkRange/keys_1000/no_sort_no_limit              	     162	   3662036 ns/op	  340251 B/op	    7031 allocs/op
+BenchmarkRange/keys_1000/no_sort_no_limit              	     163	   3688139 ns/op	  340251 B/op	    7031 allocs/op
+BenchmarkRange/keys_1000/no_sort_limit_10              	    5959	    115836 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/no_sort_limit_10              	    5988	    116150 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/no_sort_limit_10              	    5653	    118097 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_ascend_limit_10           	    6021	    114676 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_ascend_limit_10           	    4854	    136198 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_ascend_limit_10           	    5832	    115444 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_descend_limit_10          	     159	   3731083 ns/op	  332187 B/op	    7034 allocs/op
+BenchmarkRange/keys_1000/key_descend_limit_10          	     154	   3844834 ns/op	  332188 B/op	    7034 allocs/op
+BenchmarkRange/keys_1000/key_descend_limit_10          	     160	   3727264 ns/op	  332187 B/op	    7034 allocs/op
+BenchmarkRange/keys_1000/create_ascend_limit_10        	     162	   3671485 ns/op	  332171 B/op	    7033 allocs/op
+BenchmarkRange/keys_1000/create_ascend_limit_10        	     162	   3674736 ns/op	  332171 B/op	    7033 allocs/op
+BenchmarkRange/keys_1000/create_ascend_limit_10        	     164	   3624502 ns/op	  332171 B/op	    7033 allocs/op
+BenchmarkRange/keys_10000/no_sort_no_limit             	      12	  41844523 ns/op	 4530630 B/op	   80038 allocs/op
+BenchmarkRange/keys_10000/no_sort_no_limit             	      12	  43403421 ns/op	 4530628 B/op	   80038 allocs/op
+BenchmarkRange/keys_10000/no_sort_no_limit             	      13	  44129641 ns/op	 4530627 B/op	   80038 allocs/op
+BenchmarkRange/keys_10000/no_sort_limit_10             	     447	   1346054 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/no_sort_limit_10             	     422	   1407082 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/no_sort_limit_10             	     433	   1363125 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_ascend_limit_10          	     450	   1367906 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_ascend_limit_10          	     438	   1402992 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_ascend_limit_10          	     435	   1367876 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_descend_limit_10         	      14	  43593050 ns/op	 4448831 B/op	   80041 allocs/op
+BenchmarkRange/keys_10000/key_descend_limit_10         	      13	  42342261 ns/op	 4448836 B/op	   80041 allocs/op
+BenchmarkRange/keys_10000/key_descend_limit_10         	      13	  44460100 ns/op	 4448834 B/op	   80041 allocs/op
+BenchmarkRange/keys_10000/create_ascend_limit_10       	      13	  40973972 ns/op	 4448816 B/op	   80040 allocs/op
+BenchmarkRange/keys_10000/create_ascend_limit_10       	      13	  44310093 ns/op	 4448817 B/op	   80040 allocs/op
+BenchmarkRange/keys_10000/create_ascend_limit_10       	      13	  42511765 ns/op	 4448819 B/op	   80040 allocs/op
+BenchmarkWarnOfExpensiveRequestWithProtoSize           	   31622	     18477 ns/op	    1344 B/op	      28 allocs/op
+BenchmarkWarnOfExpensiveRequestWithProtoSize           	   32577	     18679 ns/op	    1344 B/op	      28 allocs/op
+BenchmarkWarnOfExpensiveRequestWithProtoSize           	   31323	     18694 ns/op	    1344 B/op	      28 allocs/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/etcdserver/txn	32.287s
+goos: linux
+goarch: arm64
+pkg: go.etcd.io/etcd/server/v3/storage/wal
+BenchmarkWrite100EntryBatch1000  	  235003	      2402 ns/op	  42.46 MB/s	     208 B/op	       4 allocs/op
+BenchmarkWrite100EntryBatch1000  	  227040	      2424 ns/op	  42.08 MB/s	     208 B/op	       4 allocs/op
+BenchmarkWrite100EntryBatch1000  	  247167	      2503 ns/op	  40.75 MB/s	     208 B/op	       4 allocs/op
+BenchmarkWrite1000EntryBatch1000 	  102400	      5673 ns/op	 176.81 MB/s	    1120 B/op	       4 allocs/op
+BenchmarkWrite1000EntryBatch1000 	   96375	      5580 ns/op	 179.76 MB/s	    1120 B/op	       4 allocs/op
+BenchmarkWrite1000EntryBatch1000 	  111738	      6328 ns/op	 158.50 MB/s	    1120 B/op	       4 allocs/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/storage/wal	7.090s
+
+==================== etcd-fast.txt ====================
+goos: linux
+goarch: arm64
+pkg: go.etcd.io/etcd/server/v3/storage/mvcc
+BenchmarkStorePut           	   30658	     19241 ns/op	    2004 B/op	      22 allocs/op
+BenchmarkStorePut           	   34941	     19926 ns/op	    1943 B/op	      21 allocs/op
+BenchmarkStorePut           	   33916	     19232 ns/op	    1956 B/op	      22 allocs/op
+BenchmarkStoreRangeKey1     	   72750	      7582 ns/op	    1032 B/op	      18 allocs/op
+BenchmarkStoreRangeKey1     	   76106	      7712 ns/op	    1032 B/op	      18 allocs/op
+BenchmarkStoreRangeKey1     	   76774	      7674 ns/op	    1032 B/op	      18 allocs/op
+BenchmarkStoreRangeKey100   	    1573	    344696 ns/op	   43259 B/op	     719 allocs/op
+BenchmarkStoreRangeKey100   	    1602	    341041 ns/op	   43259 B/op	     719 allocs/op
+BenchmarkStoreRangeKey100   	    1590	    343312 ns/op	   43259 B/op	     719 allocs/op
+BenchmarkStorePutUpdate     	   25347	     20999 ns/op	    4199 B/op	      21 allocs/op
+BenchmarkStorePutUpdate     	   27144	     20509 ns/op	    4091 B/op	      21 allocs/op
+BenchmarkStorePutUpdate     	   27117	     20847 ns/op	    4129 B/op	      21 allocs/op
+BenchmarkStoreTxnPut        	   33550	     19190 ns/op	    1953 B/op	      22 allocs/op
+BenchmarkStoreTxnPut        	   34182	     19351 ns/op	    1960 B/op	      22 allocs/op
+BenchmarkStoreTxnPut        	   34730	     19064 ns/op	    1944 B/op	      22 allocs/op
+BenchmarkStoreRestoreRevs10 	   16741	     38045 ns/op	    5838 B/op	      47 allocs/op
+BenchmarkStoreRestoreRevs10 	   16915	     36783 ns/op	    5847 B/op	      47 allocs/op
+BenchmarkStoreRestoreRevs10 	   16917	     39106 ns/op	    5851 B/op	      47 allocs/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/storage/mvcc	26.859s
+goos: linux
+goarch: arm64
+pkg: go.etcd.io/etcd/server/v3/etcdserver/txn
+BenchmarkRange/keys_100/no_sort_no_limit     	    1977	    322025 ns/op	   34521 B/op	     727 allocs/op
+BenchmarkRange/keys_100/no_sort_no_limit     	    1814	    323019 ns/op	   34520 B/op	     727 allocs/op
+BenchmarkRange/keys_100/no_sort_no_limit     	    1718	    323521 ns/op	   34520 B/op	     727 allocs/op
+BenchmarkRange/keys_100/no_sort_limit_10     	   12037	     49747 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/no_sort_limit_10     	   10000	     50252 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/no_sort_limit_10     	   10000	     50672 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_ascend_limit_10  	   10000	     50252 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_ascend_limit_10  	   10000	     50511 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_ascend_limit_10  	   10000	     51079 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_100/key_descend_limit_10 	    1761	    325554 ns/op	   33752 B/op	     730 allocs/op
+BenchmarkRange/keys_100/key_descend_limit_10 	    1714	    323045 ns/op	   33752 B/op	     730 allocs/op
+BenchmarkRange/keys_100/key_descend_limit_10 	    1846	    324315 ns/op	   33752 B/op	     730 allocs/op
+BenchmarkRange/keys_100/create_ascend_limit_10         	    1574	    322572 ns/op	   33736 B/op	     729 allocs/op
+BenchmarkRange/keys_100/create_ascend_limit_10         	    1726	    322145 ns/op	   33736 B/op	     729 allocs/op
+BenchmarkRange/keys_100/create_ascend_limit_10         	    1664	    327940 ns/op	   33736 B/op	     729 allocs/op
+BenchmarkRange/keys_1000/no_sort_no_limit              	     183	   3250366 ns/op	  340251 B/op	    7031 allocs/op
+BenchmarkRange/keys_1000/no_sort_no_limit              	     175	   3385727 ns/op	  340253 B/op	    7031 allocs/op
+BenchmarkRange/keys_1000/no_sort_no_limit              	     180	   3329638 ns/op	  340251 B/op	    7031 allocs/op
+BenchmarkRange/keys_1000/no_sort_limit_10              	    5984	    111693 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/no_sort_limit_10              	    5337	    111912 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/no_sort_limit_10              	    6250	    108217 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_ascend_limit_10           	    6093	    110451 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_ascend_limit_10           	    6072	    111897 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_ascend_limit_10           	    5686	    110499 ns/op	    5112 B/op	     101 allocs/op
+BenchmarkRange/keys_1000/key_descend_limit_10          	     180	   3332153 ns/op	  332187 B/op	    7034 allocs/op
+BenchmarkRange/keys_1000/key_descend_limit_10          	     178	   3347704 ns/op	  332187 B/op	    7034 allocs/op
+BenchmarkRange/keys_1000/key_descend_limit_10          	     181	   3318417 ns/op	  332187 B/op	    7034 allocs/op
+BenchmarkRange/keys_1000/create_ascend_limit_10        	     181	   3304481 ns/op	  332171 B/op	    7033 allocs/op
+BenchmarkRange/keys_1000/create_ascend_limit_10        	     160	   3570080 ns/op	  332171 B/op	    7033 allocs/op
+BenchmarkRange/keys_1000/create_ascend_limit_10        	     178	   3311542 ns/op	  332171 B/op	    7033 allocs/op
+BenchmarkRange/keys_10000/no_sort_no_limit             	      14	  40014875 ns/op	 4530622 B/op	   80038 allocs/op
+BenchmarkRange/keys_10000/no_sort_no_limit             	      14	  40429523 ns/op	 4530622 B/op	   80038 allocs/op
+BenchmarkRange/keys_10000/no_sort_no_limit             	      14	  39318092 ns/op	 4530623 B/op	   80038 allocs/op
+BenchmarkRange/keys_10000/no_sort_limit_10             	     422	   1383794 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/no_sort_limit_10             	     439	   1366461 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/no_sort_limit_10             	     454	   1346426 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_ascend_limit_10          	     417	   1440522 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_ascend_limit_10          	     453	   1329539 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_ascend_limit_10          	     460	   1329192 ns/op	    6169 B/op	     112 allocs/op
+BenchmarkRange/keys_10000/key_descend_limit_10         	      13	  40737468 ns/op	 4448836 B/op	   80041 allocs/op
+BenchmarkRange/keys_10000/key_descend_limit_10         	      13	  40371105 ns/op	 4448834 B/op	   80041 allocs/op
+BenchmarkRange/keys_10000/key_descend_limit_10         	      13	  40119682 ns/op	 4448834 B/op	   80041 allocs/op
+BenchmarkRange/keys_10000/create_ascend_limit_10       	      14	  40428853 ns/op	 4448816 B/op	   80040 allocs/op
+BenchmarkRange/keys_10000/create_ascend_limit_10       	      14	  40291766 ns/op	 4448816 B/op	   80040 allocs/op
+BenchmarkRange/keys_10000/create_ascend_limit_10       	      14	  40001890 ns/op	 4448813 B/op	   80040 allocs/op
+BenchmarkWarnOfExpensiveRequestWithProtoSize           	   32625	     18753 ns/op	    1344 B/op	      28 allocs/op
+BenchmarkWarnOfExpensiveRequestWithProtoSize           	   33266	     18531 ns/op	    1344 B/op	      28 allocs/op
+BenchmarkWarnOfExpensiveRequestWithProtoSize           	   31395	     18730 ns/op	    1344 B/op	      28 allocs/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/etcdserver/txn	31.755s
+goos: linux
+goarch: arm64
+pkg: go.etcd.io/etcd/server/v3/storage/wal
+BenchmarkWrite100EntryBatch1000  	  270030	      2270 ns/op	  44.94 MB/s	     208 B/op	       4 allocs/op
+BenchmarkWrite100EntryBatch1000  	  254338	      2201 ns/op	  46.34 MB/s	     208 B/op	       4 allocs/op
+BenchmarkWrite100EntryBatch1000  	  233540	      2246 ns/op	  45.42 MB/s	     208 B/op	       4 allocs/op
+BenchmarkWrite1000EntryBatch1000 	  115323	      5303 ns/op	 189.14 MB/s	    1120 B/op	       4 allocs/op
+BenchmarkWrite1000EntryBatch1000 	   98508	      5419 ns/op	 185.11 MB/s	    1120 B/op	       4 allocs/op
+BenchmarkWrite1000EntryBatch1000 	  111483	      5665 ns/op	 177.04 MB/s	    1120 B/op	       4 allocs/op
+PASS
+ok  	go.etcd.io/etcd/server/v3/storage/wal	6.358s
+
+==================== otel-stock.txt ====================
+=== OTEL exporters/otlp/otlptrace/otlptracehttp STOCK ===
+google.golang.org/protobuf v1.36.12
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp
+BenchmarkExporterExportSpans/Observability         	    1381	    414915 ns/op	   20854 B/op	     248 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1413	    407922 ns/op	   20717 B/op	     248 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1612	    402360 ns/op	   20770 B/op	     248 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1548	    404149 ns/op	   20787 B/op	     248 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1714	    395849 ns/op	   20746 B/op	     248 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1482	    380728 ns/op	   20801 B/op	     248 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp	3.785s
+=== OTEL exporters/otlp/otlptrace/otlptracegrpc STOCK ===
+google.golang.org/protobuf v1.36.12
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc
+BenchmarkExporterExportSpans/Observability         	    1238	    514067 ns/op	   23041 B/op	     308 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1084	    524191 ns/op	   22830 B/op	     307 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1236	    492552 ns/op	   22879 B/op	     307 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1230	    477506 ns/op	   22883 B/op	     307 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1269	    490613 ns/op	   22868 B/op	     307 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1172	    461155 ns/op	   22899 B/op	     307 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc	3.668s
+=== OTEL exporters/otlp/otlpmetric/otlpmetrichttp STOCK ===
+google.golang.org/protobuf v1.36.12
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp
+BenchmarkExporterExportMetrics/Observability         	    1009	    579126 ns/op	   29290 B/op	     455 allocs/op
+BenchmarkExporterExportMetrics/Observability         	    1213	    551132 ns/op	   29076 B/op	     454 allocs/op
+BenchmarkExporterExportMetrics/Observability         	    1240	    533270 ns/op	   29071 B/op	     454 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1305	    561373 ns/op	   29062 B/op	     454 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1184	    576627 ns/op	   29081 B/op	     454 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1273	    556447 ns/op	   29064 B/op	     454 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp	4.243s
+=== OTEL exporters/otlp/otlplog/otlploghttp STOCK ===
+google.golang.org/protobuf v1.36.12
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp
+BenchmarkExporterExportLogs/Observability         	     852	    718248 ns/op	   40295 B/op	     563 allocs/op
+BenchmarkExporterExportLogs/Observability         	    1056	    716922 ns/op	   40138 B/op	     562 allocs/op
+BenchmarkExporterExportLogs/Observability         	    1004	    639312 ns/op	   40069 B/op	     562 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     860	    751623 ns/op	   40043 B/op	     562 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1051	    700430 ns/op	   40140 B/op	     562 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1052	    661755 ns/op	   40139 B/op	     562 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp	4.448s
+=== OTEL exporters/otlp/otlplog/otlploggrpc STOCK ===
+google.golang.org/protobuf v1.36.12
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc
+BenchmarkExporterExportLogs/Observability         	     614	   1100025 ns/op	   92823 B/op	     796 allocs/op
+BenchmarkExporterExportLogs/Observability         	     756	   1038880 ns/op	   97164 B/op	     795 allocs/op
+BenchmarkExporterExportLogs/Observability         	     788	   1002475 ns/op	   98289 B/op	     795 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     594	   1012704 ns/op	   91818 B/op	     795 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     792	   1046381 ns/op	   98421 B/op	     795 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     798	   1013731 ns/op	   98616 B/op	     795 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc	4.694s
+
+==================== otel-fast.txt ====================
+=== OTEL exporters/otlp/otlptrace/otlptracehttp PROTOBUF-FAST ===
+google.golang.org/protobuf
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp
+BenchmarkExporterExportSpans/Observability         	    1329	    428472 ns/op	   26137 B/op	     219 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1190	    448310 ns/op	   25921 B/op	     219 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1464	    405181 ns/op	   25952 B/op	     219 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1399	    402750 ns/op	   25971 B/op	     219 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1174	    496840 ns/op	   25925 B/op	     219 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1636	    372641 ns/op	   25916 B/op	     219 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp	3.588s
+=== OTEL exporters/otlp/otlptrace/otlptracegrpc PROTOBUF-FAST ===
+google.golang.org/protobuf
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc
+BenchmarkExporterExportSpans/Observability         	     946	    544389 ns/op	   28357 B/op	     279 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1274	    544123 ns/op	   28120 B/op	     278 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1239	    508193 ns/op	   28132 B/op	     278 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1002	    544372 ns/op	   28106 B/op	     278 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1162	    531579 ns/op	   28047 B/op	     278 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1040	    506294 ns/op	   28089 B/op	     278 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc	3.650s
+=== OTEL exporters/otlp/otlpmetric/otlpmetrichttp PROTOBUF-FAST ===
+google.golang.org/protobuf
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp
+BenchmarkExporterExportMetrics/Observability         	     955	    626059 ns/op	   40932 B/op	     391 allocs/op
+BenchmarkExporterExportMetrics/Observability         	    1280	    617593 ns/op	   40712 B/op	     390 allocs/op
+BenchmarkExporterExportMetrics/Observability         	    1275	    546188 ns/op	   40713 B/op	     390 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1110	    581474 ns/op	   40749 B/op	     390 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1402	    609661 ns/op	   40692 B/op	     390 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1366	    512427 ns/op	   40697 B/op	     390 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp	4.545s
+=== OTEL exporters/otlp/otlplog/otlploghttp PROTOBUF-FAST ===
+google.golang.org/protobuf
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp
+BenchmarkExporterExportLogs/Observability         	     924	    646582 ns/op	   48011 B/op	     278 allocs/op
+BenchmarkExporterExportLogs/Observability         	    1252	    607437 ns/op	   47839 B/op	     277 allocs/op
+BenchmarkExporterExportLogs/Observability         	    1308	    538538 ns/op	   47814 B/op	     277 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1086	    579262 ns/op	   47813 B/op	     277 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1291	    595267 ns/op	   47821 B/op	     277 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1356	    512628 ns/op	   47794 B/op	     277 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp	4.523s
+=== OTEL exporters/otlp/otlplog/otlploggrpc PROTOBUF-FAST ===
+google.golang.org/protobuf
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc
+BenchmarkExporterExportLogs/Observability         	     541	   1060201 ns/op	   98877 B/op	     602 allocs/op
+BenchmarkExporterExportLogs/Observability         	     480	   1134863 ns/op	   96442 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/Observability         	     792	   1016944 ns/op	  106837 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     626	    985139 ns/op	  101294 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     804	   1007672 ns/op	  107225 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     837	    894945 ns/op	  108237 B/op	     600 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc	4.313s
+
+==================== otel-fast-v2.txt ====================
+=== OTEL exporters/otlp/otlptrace/otlptracehttp FAST-V2 ===
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp
+BenchmarkExporterExportSpans/Observability         	    1348	    414584 ns/op	   21290 B/op	     228 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1465	    422283 ns/op	   21113 B/op	     228 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1335	    400859 ns/op	   21146 B/op	     228 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1550	    396904 ns/op	   21097 B/op	     228 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1741	    391865 ns/op	   21156 B/op	     228 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1621	    381174 ns/op	   21079 B/op	     228 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp	3.725s
+=== OTEL exporters/otlp/otlptrace/otlptracegrpc FAST-V2 ===
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc
+BenchmarkExporterExportSpans/Observability         	    1076	    533577 ns/op	   23436 B/op	     288 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1138	    521584 ns/op	   23217 B/op	     287 allocs/op
+BenchmarkExporterExportSpans/Observability         	    1209	    487540 ns/op	   23194 B/op	     287 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1153	    523660 ns/op	   23213 B/op	     287 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1240	    503957 ns/op	   23290 B/op	     287 allocs/op
+BenchmarkExporterExportSpans/NoObservability       	    1287	    480476 ns/op	   23274 B/op	     287 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc	3.688s
+=== OTEL exporters/otlp/otlpmetric/otlpmetrichttp FAST-V2 ===
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp
+BenchmarkExporterExportMetrics/Observability         	    1126	    540760 ns/op	   30050 B/op	     412 allocs/op
+BenchmarkExporterExportMetrics/Observability         	    1377	    521968 ns/op	   29784 B/op	     411 allocs/op
+BenchmarkExporterExportMetrics/Observability         	    1504	    483346 ns/op	   29767 B/op	     411 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1114	    531593 ns/op	   29837 B/op	     411 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1404	    504865 ns/op	   29780 B/op	     411 allocs/op
+BenchmarkExporterExportMetrics/NoObservability       	    1492	    490489 ns/op	   29768 B/op	     411 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp	4.292s
+=== OTEL exporters/otlp/otlplog/otlploghttp FAST-V2 ===
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp
+BenchmarkExporterExportLogs/Observability         	    1022	    634146 ns/op	   43038 B/op	     305 allocs/op
+BenchmarkExporterExportLogs/Observability         	    1264	    569694 ns/op	   42938 B/op	     304 allocs/op
+BenchmarkExporterExportLogs/Observability         	    1399	    564578 ns/op	   42882 B/op	     304 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1117	    572718 ns/op	   42901 B/op	     304 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1324	    551829 ns/op	   42911 B/op	     304 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	    1353	    464802 ns/op	   42899 B/op	     304 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploghttp	4.512s
+=== OTEL exporters/otlp/otlplog/otlploggrpc FAST-V2 ===
+goos: linux
+goarch: arm64
+pkg: go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc
+BenchmarkExporterExportLogs/Observability         	     579	   1005947 ns/op	   94275 B/op	     602 allocs/op
+BenchmarkExporterExportLogs/Observability         	     762	   1040474 ns/op	   99995 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/Observability         	     806	   1025169 ns/op	  101530 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     607	   1008913 ns/op	   94845 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     801	   1013622 ns/op	  101370 B/op	     600 allocs/op
+BenchmarkExporterExportLogs/NoObservability       	     846	    943633 ns/op	  102740 B/op	     599 allocs/op
+PASS
+ok  	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc	4.568s
+
+==================== cilium-stock.txt ====================
+goos: linux
+goarch: arm64
+pkg: github.com/cilium/cilium/pkg/envoy
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-ads         	       3	  35539093 ns/op	         0 xds-response-bytes	         0 xds-responses	  422384 B/op	    4137 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-ads         	       3	  14815771 ns/op	         0 xds-response-bytes	         0 xds-responses	  424912 B/op	    4136 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-ads         	       3	  15627045 ns/op	         0 xds-response-bytes	         0 xds-responses	  422202 B/op	    4147 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-delta-ads   	       3	  14869813 ns/op	         0 xds-response-bytes	         0 xds-responses	  426362 B/op	    4140 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-delta-ads   	       3	  15051848 ns/op	         0 xds-response-bytes	         0 xds-responses	  422229 B/op	    4144 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-delta-ads   	       3	  34185850 ns/op	         0 xds-response-bytes	         0 xds-responses	  422256 B/op	    4142 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-sotw                  	       3	  35203183 ns/op	         0 xds-response-bytes	         0 xds-responses	  496618 B/op	    5804 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-sotw                  	       3	  18809444 ns/op	         0 xds-response-bytes	         0 xds-responses	  490378 B/op	    5800 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-sotw                  	       3	  19977880 ns/op	         0 xds-response-bytes	         0 xds-responses	  490592 B/op	    5810 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-delta                 	       3	  18839586 ns/op	         0 xds-response-bytes	         0 xds-responses	  490640 B/op	    5805 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-delta                 	       3	  19390394 ns/op	         0 xds-response-bytes	         0 xds-responses	  498538 B/op	    5803 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-delta                 	       3	  19181853 ns/op	         0 xds-response-bytes	         0 xds-responses	  491136 B/op	    5812 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-ads          	       3	  40339239 ns/op	   1170849 xds-response-bytes	         2.000 xds-responses	 2202728 B/op	   11483 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-ads          	       3	  39148858 ns/op	   1170835 xds-response-bytes	         2.000 xds-responses	 2202653 B/op	   11467 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-ads          	       3	  39544253 ns/op	   1170841 xds-response-bytes	         2.000 xds-responses	 2213602 B/op	   11473 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-delta-ads    	       3	  32393859 ns/op	    588766 xds-response-bytes	         2.000 xds-responses	 1639197 B/op	   10044 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-delta-ads    	       3	  31323885 ns/op	    588755 xds-response-bytes	         2.000 xds-responses	 1637824 B/op	   10037 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-delta-ads    	       3	  34701634 ns/op	    588748 xds-response-bytes	         2.000 xds-responses	 1637776 B/op	   10040 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-sotw                   	       3	  33597802 ns/op	    585480 xds-response-bytes	         1.000 xds-responses	 1548842 B/op	   11655 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-sotw                   	       3	  33336188 ns/op	    585475 xds-response-bytes	         1.000 xds-responses	 1565237 B/op	   11646 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-sotw                   	       3	  33626313 ns/op	    585470 xds-response-bytes	         1.000 xds-responses	 1548816 B/op	   11639 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-delta                  	       3	  33862392 ns/op	    587987 xds-response-bytes	         1.000 xds-responses	 1592016 B/op	   12044 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-delta                  	       3	  33435643 ns/op	    587948 xds-response-bytes	         1.000 xds-responses	 1592042 B/op	   12023 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-delta                  	       3	  33079105 ns/op	    587959 xds-response-bytes	         1.000 xds-responses	 1592000 B/op	   12031 allocs/op
+PASS
+ok  	github.com/cilium/cilium/pkg/envoy	75.579s
+panic: OnResolveEndpoint not set
+
+goroutine 12 [running]:
+github.com/cilium/cilium/pkg/hubble/testutils.(*FakeEndpointGetter).ResolveEndpoint(0x78d4e24b0008?, {{0x78d4e21669a0?, 0x3c?}, {0x78d4e20dec18?}}, 0xe25eab48?, {{{0x0, 0xffff17d18525}, {0x78d4e20dec18}}, 0x0, {{0x0, ...}, ...}, ...})
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/testutils/fake.go:342 +0x98
+github.com/cilium/cilium/pkg/hubble/parser/threefour.(*Parser).Decode(0x78d4e25e4100, {0x78d4e2166980, 0x5c, 0x80}, 0x78d4e25eab48)
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/parser/threefour/parser.go:277 +0x938
+github.com/cilium/cilium/pkg/hubble/parser.(*Parser).Decode(0x78d4e235e2a0, 0x78d4e24820f0)
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/parser/parser.go:143 +0x20c
+github.com/cilium/cilium/pkg/hubble/observer.(*LocalObserverServer).Start(0x78d4e1e78000)
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/observer/local_observer.go:141 +0x17c
+created by github.com/cilium/cilium/pkg/hubble/relay/server.benchmarkRelayGetFlows in goroutine 9
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/relay/server/server_test.go:250 +0x118
+exit status 2
+FAIL	github.com/cilium/cilium/pkg/hubble/relay/server	0.128s
+FAIL
+goos: linux
+goarch: arm64
+pkg: github.com/cilium/cilium/pkg/hubble/exporter
+BenchmarkExporter 	   18128	     33568 ns/op	    1802 B/op	      36 allocs/op
+BenchmarkExporter 	   18720	     32626 ns/op	    1766 B/op	      34 allocs/op
+BenchmarkExporter 	   16652	     35170 ns/op	    2521 B/op	      37 allocs/op
+PASS
+ok  	github.com/cilium/cilium/pkg/hubble/exporter	1.963s
+
+==================== cilium-fast.txt ====================
+goos: linux
+goarch: arm64
+pkg: github.com/cilium/cilium/pkg/envoy
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-ads         	       3	  15143557 ns/op	         0 xds-response-bytes	         0 xds-responses	  422362 B/op	    4144 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-ads         	       3	  15041009 ns/op	         0 xds-response-bytes	         0 xds-responses	  425157 B/op	    4144 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-ads         	       3	  15877597 ns/op	         0 xds-response-bytes	         0 xds-responses	  422208 B/op	    4141 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-delta-ads   	       3	  15600360 ns/op	         0 xds-response-bytes	         0 xds-responses	  426362 B/op	    4142 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-delta-ads   	       3	  15206038 ns/op	         0 xds-response-bytes	         0 xds-responses	  422394 B/op	    4144 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/go-control-plane-delta-ads   	       3	  33490538 ns/op	         0 xds-response-bytes	         0 xds-responses	  422218 B/op	    4140 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-sotw                  	       3	  34676393 ns/op	         0 xds-response-bytes	         0 xds-responses	  496474 B/op	    5805 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-sotw                  	       3	  19400394 ns/op	         0 xds-response-bytes	         0 xds-responses	  490277 B/op	    5801 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-sotw                  	       3	  19149971 ns/op	         0 xds-response-bytes	         0 xds-responses	  490800 B/op	    5808 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-delta                 	       3	  19029553 ns/op	         0 xds-response-bytes	         0 xds-responses	  490437 B/op	    5805 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-delta                 	       3	  18826962 ns/op	         0 xds-response-bytes	         0 xds-responses	  498661 B/op	    5810 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-stable/legacy-delta                 	       3	  18988251 ns/op	         0 xds-response-bytes	         0 xds-responses	  490613 B/op	    5807 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-ads          	       3	  40912114 ns/op	   1170833 xds-response-bytes	         2.000 xds-responses	 2202605 B/op	   11467 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-ads          	       3	  38637777 ns/op	   1170837 xds-response-bytes	         2.000 xds-responses	 2202765 B/op	   11471 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-ads          	       3	  38861287 ns/op	   1170829 xds-response-bytes	         2.000 xds-responses	 2213565 B/op	   11469 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-delta-ads    	       3	  31731392 ns/op	    588762 xds-response-bytes	         2.000 xds-responses	 1639197 B/op	   10046 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-delta-ads    	       3	  31040895 ns/op	    588744 xds-response-bytes	         2.000 xds-responses	 1637930 B/op	   10035 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/go-control-plane-delta-ads    	       3	  31680442 ns/op	    588755 xds-response-bytes	         2.000 xds-responses	 1637957 B/op	   10042 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-sotw                   	       3	  34095857 ns/op	    585476 xds-response-bytes	         1.000 xds-responses	 1548917 B/op	   11650 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-sotw                   	       3	  33303589 ns/op	    585485 xds-response-bytes	         1.000 xds-responses	 1565445 B/op	   11669 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-sotw                   	       3	  33074573 ns/op	    585483 xds-response-bytes	         1.000 xds-responses	 1548981 B/op	   11661 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-delta                  	       3	  35025506 ns/op	    587976 xds-response-bytes	         1.000 xds-responses	 1592282 B/op	   12043 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-delta                  	       3	  33407057 ns/op	    587960 xds-response-bytes	         1.000 xds-responses	 1591952 B/op	   12034 allocs/op
+BenchmarkIdentityUpdateToXDSServer/network-policy-churn/legacy-delta                  	       3	  33121665 ns/op	    587965 xds-response-bytes	         1.000 xds-responses	 1592432 B/op	   12035 allocs/op
+PASS
+ok  	github.com/cilium/cilium/pkg/envoy	75.403s
+panic: OnResolveEndpoint not set
+
+goroutine 12 [running]:
+github.com/cilium/cilium/pkg/hubble/testutils.(*FakeEndpointGetter).ResolveEndpoint(0x15f891fe1008?, {{0x15f891fd80a0?, 0x3c?}, {0x15f89207cc18?}}, 0x91e4b448?, {{{0x0, 0xffff9b5ed20c}, {0x15f89207cc18}}, 0x0, {{0x0, ...}, ...}, ...})
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/testutils/fake.go:342 +0x98
+github.com/cilium/cilium/pkg/hubble/parser/threefour.(*Parser).Decode(0x15f891fd6200, {0x15f891fd8080, 0x5c, 0x80}, 0x15f891e4b448)
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/parser/threefour/parser.go:277 +0x938
+github.com/cilium/cilium/pkg/hubble/parser.(*Parser).Decode(0x15f89242b200, 0x15f891fea0f0)
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/parser/parser.go:143 +0x20c
+github.com/cilium/cilium/pkg/hubble/observer.(*LocalObserverServer).Start(0x15f8921b2140)
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/observer/local_observer.go:141 +0x17c
+created by github.com/cilium/cilium/pkg/hubble/relay/server.benchmarkRelayGetFlows in goroutine 9
+	/home/pi/.gemini/antigravity-cli/brain/54d0e7b2-619f-45d5-94df-00cac2efabd3/scratch/cncf-bench/cilium/pkg/hubble/relay/server/server_test.go:250 +0x118
+exit status 2
+FAIL	github.com/cilium/cilium/pkg/hubble/relay/server	0.134s
+FAIL
+goos: linux
+goarch: arm64
+pkg: github.com/cilium/cilium/pkg/hubble/exporter
+BenchmarkExporter 	   17799	     33756 ns/op	    2404 B/op	      29 allocs/op
+BenchmarkExporter 	   17178	     34140 ns/op	    2393 B/op	      29 allocs/op
+BenchmarkExporter 	   20320	     30384 ns/op	    1676 B/op	      28 allocs/op
+PASS
+ok  	github.com/cilium/cilium/pkg/hubble/exporter	1.962s
+
+==================== containerd-stock.txt ====================
+time="2026-12-18T18:21:22Z" level=warning msg="failed check for fsverity support" error="enable fsverity failed: inappropriate ioctl for device" path=/tmp/BenchmarkRead2219207772/001
+goos: linux
+goarch: arm64
+pkg: github.com/containerd/containerd/v2/core/content/proxy
+BenchmarkRead/ReadAt         	       1	2643091458 ns/op	  25.39 MB/s	94309144 B/op	  400896 allocs/op
+BenchmarkRead/ReadAt         	       1	2656428482 ns/op	  25.26 MB/s	92237896 B/op	  400526 allocs/op
+BenchmarkRead/ReadAt         	       1	2640745598 ns/op	  25.41 MB/s	92172760 B/op	  400523 allocs/op
+BenchmarkRead/Stream         	       2	 476111984 ns/op	 140.95 MB/s	71853968 B/op	   10048 allocs/op
+BenchmarkRead/Stream         	       2	 461259525 ns/op	 145.49 MB/s	68421208 B/op	    9558 allocs/op
+BenchmarkRead/Stream         	       2	 476563894 ns/op	 140.82 MB/s	71491324 B/op	   10075 allocs/op
+PASS
+ok  	github.com/containerd/containerd/v2/core/content/proxy	13.870s
+
+==================== containerd-fast.txt ====================
+time="2026-12-18T18:22:04Z" level=warning msg="failed check for fsverity support" error="enable fsverity failed: inappropriate ioctl for device" path=/tmp/BenchmarkRead137564843/001
+goos: linux
+goarch: arm64
+pkg: github.com/containerd/containerd/v2/core/content/proxy
+BenchmarkRead/ReadAt         	       1	2596830965 ns/op	  25.84 MB/s	94348616 B/op	  400953 allocs/op
+BenchmarkRead/ReadAt         	       1	2671774258 ns/op	  25.12 MB/s	93254304 B/op	  400530 allocs/op
+BenchmarkRead/ReadAt         	       1	2592382445 ns/op	  25.89 MB/s	92237504 B/op	  400519 allocs/op
+BenchmarkRead/Stream         	       2	 475461195 ns/op	 141.14 MB/s	72065376 B/op	    9742 allocs/op
+BenchmarkRead/Stream         	       2	 477061898 ns/op	 140.67 MB/s	68326504 B/op	    9856 allocs/op
+BenchmarkRead/Stream         	       2	 475307632 ns/op	 141.19 MB/s	71823080 B/op	   10012 allocs/op
+PASS
+ok  	github.com/containerd/containerd/v2/core/content/proxy	13.812s
+
