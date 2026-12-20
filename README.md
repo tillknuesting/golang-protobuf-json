@@ -2,7 +2,7 @@
 
 Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, unmarshal, round-trip, read-modify-write, field reads), **memory** (heap allocations, bytes/op), **L1i/L2 cache scaling**, and **wire size** (raw + gzip) — across **all major approaches** on **5 realistic payloads** (155 B event to 134 KB batch).
 
-> **Reference machine:** Raspberry Pi 4 Model B (4× Arm Cortex-A72), Go 1.27.4, `linux/arm64` (key Protobuf ratios independently verified on GCP `e2-micro` Xeon `x86_64`). Absolute latencies scale down on server CPUs; the *ratios* are the finding. Full tables: [RESULTS.md](RESULTS.md) · Raw output: [results/bench.txt](results/bench.txt), [results/protobuf-fast.txt](results/protobuf-fast.txt), [results/hyperpb-rw.txt](results/hyperpb-rw.txt), [results/icache-all.txt](results/icache-all.txt), [results/arena.txt](results/arena.txt).
+> **Reference machine:** Raspberry Pi 4 Model B (4× Arm Cortex-A72), Go 1.27.4, `linux/arm64` (key Protobuf ratios independently verified on GCP `e2-micro` Xeon `x86_64`). Absolute latencies scale down on server CPUs; the *ratios* are the finding. Full tables: [RESULTS.md](RESULTS.md) · Raw output: [results/bench.txt](results/bench.txt), [results/protobuf-fast.txt](results/protobuf-fast.txt), [results/hyperpb-rw.txt](results/hyperpb-rw.txt), [results/icache-all.txt](results/icache-all.txt), [results/cncf-real-world.txt](results/cncf-real-world.txt), [results/arena.txt](results/arena.txt).
 
 ---
 
@@ -12,7 +12,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 |---|---|---|---|
 | **Public HTTP / browser APIs (JSON)** | **`goccy/go-json`** *(or `sonic` on x86_64)* | **2.2×–2.8×** faster than `encoding/json`, flat **2 marshal allocs/op** (`encoding/json/v2` is only 1.1×–1.2×). | Still 2×–5× slower than fast Protobuf (6×–15× slower on numeric arrays). |
 | **Production upstream Protobuf** *(small schema count, zero forks)* | **`vtprotobuf`** *(+ `MarshalToSizedBufferVT` reuse)* | **3.5×–12.4×** vs stdlib JSON; **0 allocs** & ~2× faster Marshal with buffer reuse (`SmallEvent` 661 ns). | Skips Proto3 UTF-8 & `Reset()`; `O(N)` codegen (**5.1 MiB** @ 512 types) thrashes L1i/L2; no `API_OPAQUE`. |
-| **Fastest drop-in Go structs** *(large schemas, GC-managed, zero codegen)* | **`protobuf-fast`** ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) [`v1.37.0-rc.1.fast.2`](https://github.com/tillknuesting/protobuf-go/releases/tag/v1.37.0-rc.1.fast.2)) | **#1 drop-in struct round-trip in 4/5 payloads** (**4.5×–15.0×** vs stdlib JSON); **2.96× faster** than `vtprotobuf` at 256 types (**44 KiB** VM `.text`); **1.30×–4.61×** on real CNCF `.pb.go` schemas (`etcd`, `Cilium`, `containerd`, `OTel`); **5×–20× fewer decode allocs**; 100% UTF-8 & `Reset()`. | 1-line `go.mod` `replace` fork (5/5 CI, 1.06M+ fuzz execs; upstream PRs [#125–#128](https://github.com/protocolbuffers/protobuf-go/pull/128)). |
+| **Fastest drop-in Go structs** *(large schemas, GC-managed, zero codegen)* | **`protobuf-fast`** ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) [`v1.37.0-rc.1.fast.3`](https://github.com/tillknuesting/protobuf-go/releases/tag/v1.37.0-rc.1.fast.3)) | **#1 drop-in struct round-trip in 5/5 payloads** (**4.3×–19.2×** vs stdlib JSON; beats `vtprotobuf` on **10/10** Marshal+Unmarshal & default `hyperpb` on **5/5** Unmarshal); **3.22× faster** than `vtprotobuf` at 256 types (**44.4 KiB** VM `.text`); **1.36×–7.32×** on real CNCF `.pb.go` schemas (**1.47×** vs Envoy `MarshalVTStrict`); **6×–66× fewer decode allocs** (`5,873 → 89`); 100% UTF-8 & `Reset()`. | 1-line `go.mod` `replace` fork (5/5 CI, 1.2M+ fuzz execs; synced w/ upstream `master`; PRs [#125–#128](https://github.com/protocolbuffers/protobuf-go/pull/128)). |
 | **Pass-through proxies / routers** *(forward untouched nested messages)* | **`protobuf-fast` + `API_OPAQUE` `[lazy = true]`** | `LargeBatch` Proxy RT: **364 µs / 6 allocs** (**14.6×** vs stock Open, **4.8×** vs `vtprotobuf`, **2.5×** vs full-decode `hyperpb-rw`). | Only wins when callers skip reading nested submessages. |
 | **Read-only dynamic ingestion / validation** (`protoreflect`) | **`hyperpb-go`** (`buf.build/go/hyperpb`, reused `Shared` + alias) | **0 allocs/op** decode (**1.15 µs** SmallEvent, **444 µs** LargeBatch, **1.12 GB/s** Telemetry); `O(1)` VM. | Upstream v0.1.3 is read-only (`Set` panics, slow reflection Marshal); manual `Shared.Free()`; avoid v0.1.3 PGO on `repeated string`. |
 | **Fastest end-to-end R/W pipeline** *(request-scoped, 0 allocs, zero codegen)* | **`hyperpb-rw`** ([`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go), `Shared` + `MarshalAppend` + `MustBind[S]`) | **#1 overall RoundTrip (1.6×–2.7× vs `vtproto`, 0 allocs)** & **Read-Modify-Write (`SmallEvent` 2.58 µs / 1.25× vs `vtproto`, `LogEntry` 9.71 µs / 2.35× vs `vtproto`, 0 allocs)**; 100% UTF-8; hardened & 72k fuzz execs. | Experimental fork; manual `Shared.Free()` lifetime; typed handles (`f.Page.Get(m)`) instead of Go structs (~4× slower pure in-memory field reads than Go structs). |
@@ -36,7 +36,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 | `protobuf` | Protobuf | `google.golang.org/protobuf` v1.36.12 | reflection / table | Go structs | yes | upstream |
 | `protobuf-arena` | Protobuf | patched v1.36.12 + `GOEXPERIMENT=arenas` | reflection + arena | Go structs | yes | experimental |
 | `vtprotobuf` | Protobuf | `github.com/planetscale/vtprotobuf` v0.6.0 | per-type codegen | Go structs | **no** | upstream |
-| `protobuf-fast` | Protobuf | [`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) | 32 B opcode VM + backward marshal | Go structs (drop-in) | yes | fork / PRs |
+| `protobuf-fast` | Protobuf | [`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) | 8B noscan opcode VM + SwissTable slabs + single-write backward marshal | Go structs (drop-in) | yes | fork / PRs |
 | `hyperpb` / `hyperpb-arena` | Protobuf | `buf.build/go/hyperpb` v0.1.3 | TDP VM + custom bump arena | `protoreflect` (read-only) | yes | upstream v0.1.3 |
 | `hyperpb-rw` / `hyperpb-rw-arena` | Protobuf | [`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go) | TDP VM + backward marshal + bit-63 arena mutation + `MustBind[S]` | `protoreflect` + typed handles (R/W) | yes | experimental fork |
 
@@ -56,7 +56,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 
 ## Overall Comparison: All Solutions Side-by-Side
 
-![Round-trip speedup vs stdlib JSON](charts/speedup.svg?v=8)
+![Round-trip speedup vs stdlib JSON](charts/speedup.svg?v=9)
 
 ### Round-Trip Latency (Marshal + Unmarshal, ns/op — lower is better)
 
@@ -72,11 +72,11 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 | `protobuf` *(official v1.36.12)* | 12,299 | 33,564 | 5,574,161 | 219,004 | 64,852 | 1.3×–14.1× |
 | `protobuf-arena` *(exp.)* | 15,035 | 36,082 | 5,746,564 | 246,629 | 69,890 | 1.2×–12.5× |
 | `vtprotobuf` *(codegen)* | 3,608 | 12,573 | 1,732,444 | 249,054 | 23,213 | 3.5×–12.4× |
-| **`protobuf-fast`** *(drop-in VM)* | 3,746 | 11,959 | 1,513,833 | 205,591 | 18,083 | **4.5×–15.0×** |
+| **`protobuf-fast`** *(drop-in VM)* | 3,344 | 11,862 | 1,170,752 | 160,550 | 18,848 | **4.3×–19.2×** |
 | `hyperpb-rw` *(fresh alloc)* | 6,614 | 14,038 | 1,500,603 | 224,410 | 24,307 | 2.9×–13.7× |
 | **`hyperpb-rw-arena`** *(0 allocs)* | **2,266** | **6,722** | **895,320** | **92,832** | **9,247** | **8.4×–33.2×** |
 
-![Round-trip time by scenario and codec](charts/roundtrip.svg?v=7)
+![Round-trip time by scenario and codec](charts/roundtrip.svg?v=8)
 
 ### Marshal & Unmarshal Separately (ns/op — lower is better)
 
@@ -91,7 +91,7 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 | `protojson` | 16,702 / 61,029 / 11,912,875 / 2,671,236 / 56,669 | 24,216 / 100,717 / 12,496,585 / 7,608,957 / 77,556 |
 | `protobuf` *(official)* | 4,671 / 11,222 / 2,168,777 / 97,606 / 24,310 | 6,644 / 20,141 / 3,270,336 / 112,581 / 38,034 |
 | `vtprotobuf` *(codegen)* | 1,269 / 3,040 / 499,770 / 113,982 / 6,592 | 2,336 / 8,875 / 1,196,603 / 125,703 / 15,661 |
-| **`protobuf-fast`** *(drop-in)* | **1,073 / 2,938 / 360,383 / 71,329 / 5,309** | 2,660 / 7,896 / 1,084,994 / 106,110 / 11,474 |
+| **`protobuf-fast`** *(drop-in)* | **920 / 2,644 / 287,835 / 73,963 / 5,613** | **2,337 / 8,646 / 908,651 / 70,030 / 11,720** |
 | `hyperpb` *(v0.1.3, read-only)* | *6,421 / 22,542 / 4,252,183 / 773,105 / 24,402 (fallback)* | 3,972 / 8,716 / 966,224 / 94,509 / 15,832 |
 | `hyperpb-arena` *(v0.1.3)* | *n/a (read-only)* | 1,153 / 3,203 / 444,196 / 32,223 / 5,685 |
 | `hyperpb-rw` (`m.Marshal`) | 1,091 / 3,737 / 474,187 / 86,813 / 5,605 | 5,036 / 9,831 / 882,374 / 104,253 / 16,647 |
@@ -110,25 +110,25 @@ Measured comparison of Go JSON and Protobuf serialization — **CPU** (marshal, 
 
 Single-type microbenchmarks hide instruction-cache and per-type-metadata scaling. In [`icache/`](icache/), we generate **512 distinct message types** (`Msg000`–`Msg511`, 12 identical fields including `map<string,string>` & `[]string`) across isolated `pb` (`protoc-gen-go` + `vtprotobuf`), `model` (plain structs), and `easymodel` (`easyjson`) packages, warm every codec's caches, and randomly cycle `N = 1, 8, 16, 32, 64, 128, 256, 512` types on 1 core (Pi 4 Cortex-A72: **48 KiB L1i**, **1 MiB L2**):
 
-![L1i / L2 Cache Thrashing Across All 11 Go JSON & Protobuf Libraries](charts/icache-all.svg?v=1)
+![L1i / L2 Cache Thrashing Across All 11 Go JSON & Protobuf Libraries](charts/icache-all.svg?v=2)
 
 | Library (1 core, ns/op) | Marshal `N = 1` | Marshal `N = 512` | Marshal 512/1× | Unmarshal `N = 1` | Unmarshal `N = 512` | Unmarshal 512/1× |
 |---|--:|--:|--:|--:|--:|--:|
 | **`hyperpb-rw-append` / `hp-arena`** *(0 allocs)* | **1,051** | **1,986** | 1.89× | **1,405** | **1,916** | 1.36× |
-| **`protobuf-fast`** *(drop-in VM, 44 KiB `.text`)* | 1,623 | **2,998** | 1.85× | 4,304 | **6,343** | 1.47× |
+| **`protobuf-fast`** *(drop-in VM, 44.4 KiB `.text`)* | 1,380 | **2,366** | 1.71× | 4,123 | **5,299** | 1.29× |
 | **`hyperpb-rw` / `hyperpb`** *(fresh alloc VM)* | 1,686 | **3,167** | 1.88× | 6,930 | 7,951 | **1.15×** |
 | `goccy` *(JSON, per-type bytecode)* | 3,041 | 5,571 | 1.83× | 5,798 | 12,393 | **2.14×** |
 | `segmentio` *(JSON)* | 3,700 | 6,027 | 1.63× | 19,865 | 20,944 | 1.05× |
-| `vtprotobuf` *(Protobuf codegen, 5.1 MiB `.text`)* | 1,640 | **6,739** | **4.11×** | 4,498 | **10,362** | **2.30×** |
+| `vtprotobuf` *(Protobuf codegen, 5.1 MiB `.text`)* | 1,700 | **6,739** | **3.96×** | 4,803 | **10,137** | **2.11×** |
 | `sonic` *(JSON)* | 6,274 | 7,349 | 1.17× | 7,591 | 10,076 | 1.33× |
 | `protobuf` *(official v1.36.12)* | 6,905 | 8,282 | 1.20× | 9,109 | 14,030 | 1.54× |
 | `easyjson` *(JSON codegen, 2.6 MB src)* | 6,390 | 8,579 | 1.34× | 7,389 | 11,957 | **1.62×** |
 | `jsonv2` *(JSON stdlib v2)* | 6,781 | 8,912 | 1.31× | 10,997 | 14,863 | 1.35× |
 | `stdjson` *(JSON stdlib)* | 7,422 | 9,741 | 1.31× | 13,710 | 16,535 | 1.21× |
 
-- **Two JSON libraries overtake `vtprotobuf` codegen on Marshal at `N = 512`:** `vtprotobuf` explodes **4.1×** (`1.64 → 6.74 µs`) as its 5.1 MiB generated `.text` overflows L1i and L2 — falling behind **both `goccy` (5.57 µs) and `segmentio` (6.03 µs)** JSON!
-- **`sonic` JSON overtakes both `vtprotobuf` and `goccy` on Unmarshal at `N = 512`:** `vtprotobuf` climbs **2.30×** (`4.50 → 10.36 µs`), and `goccy`'s per-type compiled decoder state climbs **2.14×** (`5.80 → 12.39 µs`), letting `sonic` (`10.08 µs`) pass both!
-- **`O(1)` Protobuf VMs stay immune:** at `N = 512`, `hyperpb-rw-append` (**1.99 µs**, 3.4× vs `vtproto`), `protobuf-fast` (**3.00 µs**, 2.25× vs `vtproto`), and `hyperpb-arena` (**1.92 µs**, 5.4× vs `vtproto`) stay fast across all 512 types.
+- **Two JSON libraries overtake `vtprotobuf` codegen on Marshal at `N = 512`:** `vtprotobuf` explodes **4.0×** (`1.70 → 6.74 µs`) as its 5.1 MiB generated `.text` overflows L1i and L2 — falling behind **both `goccy` (5.57 µs) and `segmentio` (6.03 µs)** JSON!
+- **`sonic` JSON overtakes both `vtprotobuf` and `goccy` on Unmarshal at `N = 512`:** `vtprotobuf` climbs to **`10.14 µs`** and `goccy`'s per-type compiled decoder state climbs **2.14×** (`5.80 → 12.39 µs`), letting `sonic` (`10.08 µs`) pass both!
+- **`O(1)` Protobuf VMs stay immune:** at `N = 512`, `hyperpb-rw-append` (**1.99 µs**, 3.4× vs `vtproto`), `protobuf-fast` (**2.37 µs** Marshal — beating `hyperpb-rw`'s `3.17 µs` — and **5.30 µs / 3 allocs** Unmarshal, **2.85× / 1.91×** vs `vtproto`), and `hyperpb-arena` (**1.92 µs**, 5.4× vs `vtproto`) stay fast across all 512 types.
 
 ---
 
@@ -136,21 +136,21 @@ Single-type microbenchmarks hide instruction-cache and per-type-metadata scaling
 
 ### 1. Drop-in Go Structs & the L1i Cache Cliff (`protobuf-fast` vs `vtprotobuf`)
 
-Replacing `google.golang.org/protobuf`'s reflection map coder (an unresolved 2019 `// TODO`), pointer-chasing field table, and two-pass marshaler with a compact 32-byte opcode VM + single-pass backward marshaler + SWAR UTF-8 + string slabs ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go)) proves **you do not need per-message codegen to beat codegen**:
+Replacing `google.golang.org/protobuf`'s reflection map coder (an unresolved 2019 `// TODO`), pointer-chasing field table, and two-pass marshaler with an **8-byte `noscan` `fastOpWord` (`[]uint64`) opcode VM** + Go 1.26–1.27 SwissTable direct scanners & single-alloc map slabs + single-write `wireSizeHint` backward marshaler + stack `decodeArena` + SWAR UTF-8 ([`tillknuesting/protobuf-go`](https://github.com/tillknuesting/protobuf-go) `v1.37.0-rc.1.fast.3`) proves **you do not need per-message codegen to beat codegen**:
 
-![Go Protobuf Showdown: Official vs vtprotobuf vs protobuf-fast + L1i/L2 Cache Thrashing](charts/protobuf-showdown.svg?v=6)
+![Go Protobuf Showdown: Official vs vtprotobuf vs protobuf-fast + L1i/L2 Cache Thrashing](charts/protobuf-showdown.svg?v=7)
 
-- **Beats `vtprotobuf` on 4 of 5 single-type round-trips** (14%–28% faster) while keeping 100% Proto3 UTF-8 validation & `Reset()` and cutting decode allocs **3×–8.6× vs `vtprotobuf`** (**5×–20× vs official**).
-- **Immune to L1i/L2 instruction cache thrashing:** across 512 distinct message types (`benchmarks/icache`, `-cpu=1`), `vtprotobuf` emits **5.1 MiB** of generated `.text` and stalls past L1i/L2, whereas `protobuf-fast`'s **44 KiB** `O(1)` VM stays cache-hot (**2.96× faster** Marshal, **1.70× faster** Unmarshal at `N = 256`).
+- **Beats `vtprotobuf` on all 5 of 5 single-type round-trips** (and **5/5 Marshals**, up to **1.74× faster** on `LargeBatch` Marshal and **1.80× faster** on `Telemetry` Unmarshal at **515 MB/s**) while keeping 100% Proto2/Proto3/Editions UTF-8 validation & `Reset()` and cutting decode allocs **6×–66× vs `vtprotobuf`** (`LargeBatch` `5,873 → 89`; **133× fewer vs official** `11,873 → 89`).
+- **Immune to L1i/L2 & L1d cache thrashing:** across 512 distinct message types (`icache/`, `-cpu=1`), `vtprotobuf` emits **5.1 MiB** of generated `.text` and stalls past L1i/L2, whereas `protobuf-fast`'s **44.4 KiB** `O(1)` VM (`17.0 KiB` Marshal + `27.4 KiB` Unmarshal) and **18.4 KiB** `noscan` op table stay cache-hot (**3.22× faster** Marshal, **2.07× faster** Unmarshal at `N = 256` with **3 allocs/op** vs 19).
 - **Accelerates Google's `API_OPAQUE` & `[lazy = true]`:** `LargeBatch` proxy pass-through drops to **364 µs / 6 allocs** (**14.6×** vs stock Open, **4.8×** vs `vtprotobuf`). Verified on both Pi 4 ARM64 and GCP `e2-micro` x86_64.
 
 ### 2. Pure-Go Custom Arenas: `hyperpb-go` (Read-Only) vs `hyperpb-rw` (Read/Write + Typed Handles)
 
 `buf.build/go/hyperpb` (`v0.1.3`) pushes table-driven parsing even further by packing messages and custom SwissTable maps into pointer-free bump arenas (`0 allocs/op` when reusing `hyperpb.Shared` + `WithAllowAlias(true)`).
 
-![Protobuf Unmarshal: drop-in structs vs hyperpb-go](charts/unmarshal-hyperpb.svg?v=7)
+![Protobuf Unmarshal: drop-in structs vs hyperpb-go](charts/unmarshal-hyperpb.svg?v=8)
 
-- In **safe fresh-alloc Unmarshal**, drop-in `protobuf-fast` beats default `hyperpb` on 3 of 5 payloads (`SmallEvent` 1.49×, `MediumOrder` 1.10×, `LogEntry` 1.38×), while `hyperpb` wins `LargeBatch` (`966 µs / 16 allocs`) by avoiding 500 Go runtime `map` allocations.
+- In **safe fresh-alloc Unmarshal**, drop-in `protobuf-fast` (`v1.37.0-rc.1.fast.3`) now beats default `hyperpb` on **all 5 of 5 payloads** (`SmallEvent` **1.70×**, `MediumOrder` **1.01×**, `LargeBatch` **1.06×** via single-alloc SwissTable map slabs, `Telemetry` **1.35×** at `515 MB/s`, `LogEntry` **1.35×**), while `hyperpb-arena` (`0 allocs`, manual `Shared.Free()` + alias) defines the raw arena ceiling (`444 µs` `LargeBatch`, **1.12 GB/s** `Telemetry`).
 - Upstream `hyperpb` is read-only (`Set`/`Mutable` panic, `proto.Marshal` falls back to generic `protoreflect`) because its slabs skip GC write barriers (`xunsafe.StoreNoWB`).
 
 In our fork **[`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hyperpb-go) (`hyperpb-rw`)**, we added three layers with **0% Unmarshal overhead** — plus recursion/2 GiB bounds hardening verified across **72,469 coverage-guided differential fuzz executions**, `-tags=debug`, `-race`, and Google's `prototest.Message` suite (12 types):
@@ -159,7 +159,7 @@ In our fork **[`tillknuesting/hyperpb-go`](https://github.com/tillknuesting/hype
 2. **Tier 2 (GC-Safe `protoreflect` Mutation):** Bit-63 arena-tagged `zc.Range` (0 GC write barriers), COW lists, tombstone-deleting (`0x7e`) & resizing SwissTable maps, and cross-arena `adoptMessage`.
 3. **Tier 3 (Zero-Reflection Typed Handles & `MustBind[S]`):** Binds field offsets once at startup (`ScalarField[T]`, `StringField`, `StringStringMapField`, etc. with stenciled non-generic SwissTable lookups) — eliminating `protoreflect` boxing so full **Read-Modify-Write** runs at **0 allocs/op** and beats `vtprotobuf` on **both** `SmallEvent` and `LogEntry`!
 
-![Forking hyperpb-go: Read/Write, Fast Marshal & Tier 3 Typed Handles](charts/hyperpb-rw.svg?v=9)
+![Forking hyperpb-go: Read/Write, Fast Marshal & Tier 3 Typed Handles](charts/hyperpb-rw.svg?v=10)
 
 | Read-Modify-Write & FieldRead (ns/op, allocs) | Official `v1.36.12` | `vtprotobuf` (codegen) | `hyperpb-rw` Tier 2 (`protoreflect`) | **`hyperpb-rw` Tier 3 (`MustBind[S]`)** |
 |---|--:|--:|--:|--:|
@@ -176,21 +176,23 @@ The [`arena/`](arena/) submodule benchmarks official `protobuf-go` patched for `
 
 ---
 
-## Real-World CNCF Production Validation (`etcd`, `Cilium`, `containerd`, `OpenTelemetry Go`)
+## Real-World CNCF Production Validation (`Envoy`, `containerd`, `OpenTelemetry`, `etcd`, `Cilium`, `Prometheus`)
 
-To test whether a 1-line `go.mod` `replace` (`v1.37.0-rc.1.fast.2`, zero repo edits) holds up outside synthetic schemas, we benchmarked four flagship CNCF Go codebases that actively use `google.golang.org/protobuf v1.36.12` (verified via `go.mod` & `.pb.go` — excluding `gogo/protobuf` repos like Kubernetes/Prometheus) on **both** their unmodified built-in benchmark suites **and** pure-wire serialization of their real production `.pb.go` types ([`results/cncf-real-world.txt`](results/cncf-real-world.txt)):
+To test whether a 1-line `go.mod` `replace` ([`v1.37.0-rc.1.fast.3`](https://github.com/tillknuesting/protobuf-go/releases/tag/v1.37.0-rc.1.fast.3), zero repo edits) holds up outside synthetic schemas, we benchmarked six flagship CNCF Go codebases/schemas (`google.golang.org/protobuf` Proto2 & Proto3 `.pb.go` types — plus Envoy's built-in `vtprotobuf` `MarshalVTStrict`) on **both** pure-wire serialization **and** unmodified upstream built-in benchmark suites ([`results/cncf-real-world.txt`](results/cncf-real-world.txt)):
 
-![Real-World CNCF Production Workloads: Stock v1.36.12 vs protobuf-fast](charts/cncf-real-world.svg?v=1)
+![Real-World CNCF Production Workloads: Stock v1.36.12 vs protobuf-fast](charts/cncf-real-world.svg?v=2)
 
-| CNCF Project & Real Workload (`-cpu=1`, median of 3) | Stock `v1.36.12` | **`protobuf-fast` (`v1.37.0-rc.1.fast.2`)** | Speedup | Allocs (`S → F`) |
+| CNCF Project & Real Workload (`-cpu=1`, median of 3) | Stock `v1.36.12` | **`protobuf-fast` (`v1.37.0-rc.1.fast.3`)** | Speedup | Allocs (`S → F`) |
 |---|--:|--:|--:|--:|
-| **`containerd`** `ListContainersResponse` *(50 CRI containers)* — **Marshal** | 649.7 µs | **141.0 µs** | **4.61×** | **1,401 → 1** |
-| **`containerd`** `ListContainersResponse` *(50 CRI containers)* — **Unmarshal** | 978.3 µs | **347.2 µs** | **2.82×** | **2,858 → 174** |
-| **`otel-go`** `ExportTraceServiceRequest` *(50 Spans)* — **Marshal / Unmarshal** | 285.5 / 731.8 µs | **115.5 / 417.7 µs** | **2.47× / 1.75×** | **1,739 → 697** |
-| **`otel-go`** `ExportLogsServiceRequest` *(50 Records)* — **Marshal / Unmarshal** | 251.6 / 611.5 µs | **102.6 / 350.3 µs** | **2.45× / 1.75×** | **1,478 → 632** |
-| **`cilium`** Hubble `flow.Flow` *(L3/L4)* — **Marshal / Unmarshal** | 9.37 / 22.06 µs | **5.23 / 15.79 µs** | **1.79× / 1.40×** | **58 → 19** |
-| **`etcd`** `RangeResponse` *(100 K8s Pod KVs)* — **Marshal / Unmarshal** | 119.2 / 206.9 µs | **79.7 / 159.2 µs** | **1.50× / 1.30×** | **310 → 207** |
-| **`otel-go`** `ExportMetricsServiceRequest` *(20 Histograms)* — **Marshal / Unmarshal** | 56.6 / 140.1 µs | **38.6 / 95.8 µs** | **1.47× / 1.46×** | **314 → 142** |
+| **`envoy` xDS** `ClusterLoadAssignment` *(64 LbEndpoints + `map<*Struct>`)* — **Marshal** | 589.0 µs *(VT: 118.7 µs)* | **80.5 µs** | **7.32×** *(**1.47× vs VT**)* | **481 → 1** |
+| **`envoy` xDS** `ClusterLoadAssignment` *(64 LbEndpoints + `map<*Struct>`)* — **Unmarshal** | 924.5 µs | **365.9 µs** | **2.53×** | **2,017 → 50** |
+| **`containerd`** `ListContainersResponse` *(50 CRI containers)* — **Marshal / Unmarshal** | 649.7 / 978.3 µs | **141.0 / 347.2 µs** | **4.61× / 2.82×** | **1,401 → 1** / **2,858 → 174** |
+| **`otel-go`** `ExportTraceServiceRequest` *(Spans + `AnyValue` `oneof`)* — **Marshal / Unmarshal** | 274.9 / 647.6 µs | **74.0 / 331.3 µs** | **3.71× / 1.95×** | **1,545 → 72** |
+| **`otel-go`** `ExportLogsServiceRequest` *(Records + `AnyValue` `oneof`)* — **Marshal / Unmarshal** | 197.5 / 474.8 µs | **55.5 / 248.0 µs** | **3.56× / 1.91×** | **1,138 → 66** |
+| **`otel-go`** `ExportMetricsServiceRequest` *(`Sum` + `Histogram` `oneof`)* — **Marshal / Unmarshal** | 141.0 / 346.1 µs | **41.1 / 195.7 µs** | **3.43× / 1.77×** | **827 → 57** |
+| **`etcd`** `TxnRequest` *(Compare + `oneof` ops)* / `RangeResponse` *(100 KVs)* | 31.0 µs M / 120.4 µs U | **12.4 µs M / 88.4 µs U** | **2.51× / 1.36×** | **1 → 0** / **201 → 8** |
+| **`cilium`** Hubble `flow.Flow` *(L3/L4 `oneof`)* — **Marshal / Unmarshal** | 9.37 / 22.06 µs | **5.22 / 15.79 µs** | **1.79× / 1.40×** | **58 → 19** |
+| **`prometheus`** `MetricFamily` *(Proto2 `*T` presence pointers + histograms)* — **Marshal / Unmarshal** | 145.4 / 560.0 µs | **82.2 / 324.2 µs** | **1.77× / 1.73×** | **2,156 → 101** |
 | *Built-in e2e:* **`otel-go`** `otlploghttp/BenchmarkExporterExportLogs` *(HTTP + OTLP)* | 700.4 µs | **551.8 µs** | **1.27×** | **562 → 304** |
 | *Built-in e2e:* **`etcd`** `mvcc/BenchmarkStoreRangeKey100` *(full BoltDB + MVCC)* | 398.1 µs | **343.3 µs** | **1.16×** | 719 → 719 |
 | *Built-in e2e:* **`etcd`** `txn/BenchmarkRange` *(1k keys desc, BoltDB + sort)* | 3.73 ms | **3.33 ms** | **1.12×** | 7,034 → 7,034 |
@@ -199,14 +201,15 @@ To test whether a 1-line `go.mod` `replace` (`v1.37.0-rc.1.fast.2`, zero repo ed
 
 *(Amdahl's Law reality check: `cilium`'s `BenchmarkIdentityUpdateToXDSServer` and `containerd`'s 64 MiB raw blob `BenchmarkRead` each move **1.02×** because ~95%+ of runtime is spent in policy calculation or raw `memcpy`/HTTP2 framing rather than Protobuf.)*
 
-### Why Real CNCF Schemas Mattered: Catching & Fixing Two FastVM Bugs (`fast.1 → fast.2`)
+### Why Real CNCF Schemas Mattered: `fast.1 → fast.2 → fast.3`
 
-Running unmodified CNCF schemas caught two subtle performance bugs in `v1.37.0-rc.1.fast.1` that synthetic flat schemas never triggered — both fixed and verified in **`v1.37.0-rc.1.fast.2`** (1,060,960 fuzz execs, `-race`, `-d=checkptr`, 5/5 green CI):
+Running unmodified CNCF schemas drove three successive architectural breakthroughs (`v1.37.0-rc.1.fast.1 → fast.2 → fast.3`, verified across **1,200,000+ differential fuzz executions**, `-race`, `-d=checkptr`, and 5/5 green CI):
 
-![Catching & Fixing Two Real-World FastVM Performance Bugs on CNCF Schemas](charts/cncf-debug-story.svg?v=1)
+![Real-World CNCF Evolution: fast.1 -> fast.2 -> fast.3](charts/cncf-debug-story.svg?v=2)
 
-1. **`oneof` / fallback child double-marshal:** `cilium` `flow.Flow` (`Layer4` `oneof`) and OTLP (`AnyValue`/`Metric` `oneof`) aborted `marshalBackward` halfway and redid full 2-pass marshaling (`flow.Flow` Marshal was `0.84×`). Writing `opFallback` and non-backward children in-place into `buf[pos:pos:pos+sz]` (0 allocs + `MarshalUseCachedSize`) plus `opUint64PackedSlice` flipped `flow.Flow` to **1.79×**, `containerd` to **4.61×**, and OTLP Traces/Logs to **2.47× / 2.45×**.
-2. **Small multi-type `decodeArena` slab bloat:** On small payloads with many distinct nested struct types (`otlpmetrichttp`, `cilium Flow`), fixed `[16]T`/`[32]T` tail slabs and 64-slot slice slabs added `+2.1 to +12.7 KiB B/op`. Tail-aware `refillStructSlab(count-k)`, progressive `16 → 32 → 64` slice slabs, `1 KiB` initial string slabs, and skipping slabs on `< 512 B` submessages eliminated the bloat and flipped `otlpmetrichttp` from **0.89× → 1.11×** (`-10.9 KiB B/op`) and `flow.Flow` Unmarshal from **1.02× → 1.40×**.
+1. **`fast.1 → fast.2` (`oneof` double-marshal fix):** `cilium` `flow.Flow` (`Layer4` `oneof`) and OTLP (`AnyValue` `oneof`) aborted `marshalBackward` halfway and redid full 2-pass marshaling (`flow.Flow` Marshal was `0.84×`). Writing `opFallback` children in-place into `buf[pos:pos:pos+sz]` (`MarshalUseCachedSize`) flipped `flow.Flow` to **1.79×** and `containerd` to **4.61×**.
+2. **`fast.1 → fast.2` (adaptive `decodeArena` slabs):** Fixed `[16]T`/`[32]T` tail slabs bloated small multi-type payloads (`otlpmetrichttp` `+40% B/op`). Tail-aware `refillStructSlab(count-k)`, progressive `16 → 32 → 64` slice slabs, and skipping slabs on `< 512 B` submessages eliminated the bloat (**1.11×** `otlpmetrichttp`, **1.40×** `flow.Flow`).
+3. **`fast.2 → fast.3` (8-byte `noscan` VM + inline `oneof` / Proto2 `*T` / SwissTable map slabs):** Replacing `opFallback` completely with inline `opOneofField`, Proto2/`optional` `*T` pointer slabs, `map<string, *Message>` direct SwissTable scanners, single-write `wireSizeHint` + `marshalSlabPool`, and stack-allocated `decodeArena` (`≤ 8 KiB`) pushed OTLP Traces/Logs/Metrics Marshal to **3.43×–3.71×**, Envoy `ClusterLoadAssignment` Marshal to **7.32×** (**1.47× faster** than `MarshalVTStrict`), and slashed CNCF Unmarshal allocations by **14×–40×** (`Envoy` `2,017 → 50`, `OTel Traces` `1,545 → 72`, `Prometheus` `2,156 → 101`, `etcd Range` `201 → 8`).
 
 ---
 
@@ -214,12 +217,12 @@ Running unmodified CNCF schemas caught two subtle performance bugs in `v1.37.0-r
 
 ### Heap Allocations
 
-![Heap allocations per marshal call](charts/memory-allocs.svg?v=7)
+![Heap allocations per marshal call](charts/memory-allocs.svg?v=8)
 
-![Heap allocations per unmarshal call](charts/unmarshal-allocs.svg?v=6)
+![Heap allocations per unmarshal call](charts/unmarshal-allocs.svg?v=7)
 
-- **Marshal:** `goccy`, `vtprotobuf`, and `protobuf-fast` hold a flat **2 allocs/op** at every payload size (and **0 allocs/op** with `vtprotobuf`'s `MarshalToSizedBufferVT` or `hyperpb-rw`'s `MarshalAppend`), whereas official `protobuf` allocates per nested message/map entry (**6,002 allocs** on `LargeBatch`).
-- **Unmarshal:** standard decoders allocate the object graph (~5,870 allocs on `LargeBatch` in JSON & `vtprotobuf`; 11,873 in official `protobuf`; avoid `segmentio` on map-heavy decode — ~19× wire overhead). String-slab coalescing (`protobuf-fast`: **1,087 allocs**) and custom arena maps (`hyperpb`: **16 allocs**, `hyperpb-arena`: **0 allocs**) break through that floor.
+- **Marshal:** `goccy`, `vtprotobuf`, and `protobuf-fast` hold a flat **1–2 allocs/op** at every payload size (and **0 allocs/op** with `vtprotobuf`'s `MarshalToSizedBufferVT` or `hyperpb-rw`'s `MarshalAppend`), whereas official `protobuf` allocates per nested message/map entry (**6,002 allocs** on `LargeBatch`).
+- **Unmarshal:** standard decoders allocate the object graph (~5,870 allocs on `LargeBatch` in JSON & `vtprotobuf`; 11,873 in official `protobuf`; avoid `segmentio` on map-heavy decode — ~19× wire overhead). Single-alloc SwissTable map slabs + stack string/struct slabs (`protobuf-fast`: **`89 allocs`** on `LargeBatch`, **`2 allocs`** on `SmallEvent`) and custom arena maps (`hyperpb`: **16 allocs**, `hyperpb-arena`: **0 allocs**) break through that floor.
 
 ### Wire Size (Raw vs Gzip)
 

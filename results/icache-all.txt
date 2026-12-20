@@ -132,44 +132,44 @@ BenchmarkICacheUnmarshal/N=512/protobuf      	   39538	     14030 ns/op	    1010
 BenchmarkICacheUnmarshal/N=512/vtprotobuf    	   51566	     10362 ns/op	     818 B/op	      19 allocs/op
 PASS
 ok  	github.com/tillknuesting/golang-protobuf-json/icache	116.468s
-# Pass 2: protobuf-fast (tillknuesting/protobuf-go)
+# Pass 2: protobuf-fast (tillknuesting/protobuf-go v1.37.0-rc.1.fast.3)
 goos: linux
 goarch: arm64
 pkg: github.com/tillknuesting/golang-protobuf-json/icache
-BenchmarkICacheMarshal/N=001/protobuf-fast         	  454269	      1623 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=001/vtprotobuf       	  361446	      1640 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=008/protobuf-fast         	  413466	      1640 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=008/vtprotobuf       	  339654	      1741 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=016/protobuf-fast         	  389364	      1702 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=016/vtprotobuf       	  253184	      2013 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=032/protobuf-fast         	  368754	      1712 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=032/vtprotobuf       	  233802	      2235 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=064/protobuf-fast         	  349808	      1729 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=064/vtprotobuf       	  215836	      2568 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=128/protobuf-fast         	  306516	      1768 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=128/vtprotobuf       	  147310	      3548 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=256/protobuf-fast         	  278484	      2054 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=256/vtprotobuf       	   68643	      5804 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=512/protobuf-fast         	  198297	      2998 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheMarshal/N=512/vtprotobuf       	   60054	      6782 ns/op	     208 B/op	       1 allocs/op
-BenchmarkICacheUnmarshal/N=001/protobuf-fast       	  134140	      4304 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=001/vtprotobuf     	  145578	      4498 ns/op	     816 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=008/protobuf-fast       	  154353	      4242 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=008/vtprotobuf     	  126267	      5006 ns/op	     817 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=016/protobuf-fast       	  150580	      4299 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=016/vtprotobuf     	  127651	      5307 ns/op	     819 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=032/protobuf-fast       	  146829	      4420 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=032/vtprotobuf     	  117872	      5676 ns/op	     819 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=064/protobuf-fast       	  130803	      4727 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=064/vtprotobuf     	  101577	      7596 ns/op	     819 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=128/protobuf-fast       	  110841	      5348 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=128/vtprotobuf     	   78163	      7089 ns/op	     819 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=256/protobuf-fast       	  106084	      6319 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=256/vtprotobuf     	   54507	      9508 ns/op	     818 B/op	      19 allocs/op
-BenchmarkICacheUnmarshal/N=512/protobuf-fast       	   91953	      6343 ns/op	     784 B/op	       5 allocs/op
-BenchmarkICacheUnmarshal/N=512/vtprotobuf     	   50785	     10404 ns/op	     818 B/op	      19 allocs/op
+BenchmarkICacheMarshal/N=001/protobuf-fast         	  371265	      1380 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=001/vtprotobuf       	  379131	      1746 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=008/protobuf-fast         	  445296	      1372 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=008/vtprotobuf       	  268976	      1876 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=016/protobuf-fast         	  345734	      1330 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=016/vtprotobuf       	  274232	      2023 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=032/protobuf-fast         	  418591	      1698 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=032/vtprotobuf       	  229825	      2256 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=064/protobuf-fast         	  386787	      1497 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=064/vtprotobuf       	  194073	      2756 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=128/protobuf-fast         	  379347	      1578 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=128/vtprotobuf       	  142126	      3543 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=256/protobuf-fast         	  201919	      1814 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=256/vtprotobuf       	   66592	      5844 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=512/protobuf-fast         	  229767	      2366 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheMarshal/N=512/vtprotobuf       	   59912	      6788 ns/op	     208 B/op	       1 allocs/op
+BenchmarkICacheUnmarshal/N=001/protobuf-fast       	  189254	      4123 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=001/vtprotobuf     	  103314	      5191 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=008/protobuf-fast       	  180170	      4006 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=008/vtprotobuf     	  133470	      4803 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=016/protobuf-fast       	  183608	      4036 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=016/vtprotobuf     	  130940	      4978 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=032/protobuf-fast       	  179995	      4144 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=032/vtprotobuf     	  118690	      5423 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=064/protobuf-fast       	  178507	      4198 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=064/vtprotobuf     	  110560	      6060 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=128/protobuf-fast       	  165007	      4078 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=128/vtprotobuf     	   78129	      6763 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=256/protobuf-fast       	  150114	      4552 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=256/vtprotobuf     	   55417	      9416 ns/op	     816 B/op	      19 allocs/op
+BenchmarkICacheUnmarshal/N=512/protobuf-fast       	  125329	      5299 ns/op	     764 B/op	       3 allocs/op
+BenchmarkICacheUnmarshal/N=512/vtprotobuf     	   50724	     10137 ns/op	     816 B/op	      19 allocs/op
 PASS
-ok  	github.com/tillknuesting/golang-protobuf-json/icache	31.823s
+ok  	github.com/tillknuesting/golang-protobuf-json/icache	28.412s
 # Pass 3: hyperpb-rw & hyperpb-rw-arena (tillknuesting/hyperpb-go)
 goos: linux
 goarch: arm64

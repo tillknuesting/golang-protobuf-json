@@ -1,6 +1,6 @@
 # Real-World CNCF Production Benchmark Raw Outputs
 # Hardware: Raspberry Pi 4 Model B (4x Cortex-A72, linux/arm64), Go 1.27.4 / 1.27.5, -cpu=1
-# Comparison: Stock google.golang.org/protobuf v1.36.12 vs tillknuesting/protobuf-go v1.37.0-rc.1.fast.1 & v1.37.0-rc.1.fast.2
+# Comparison: Stock google.golang.org/protobuf v1.36.12 vs tillknuesting/protobuf-go v1.37.0-rc.1.fast.1, v1.37.0-rc.1.fast.2 & v1.37.0-rc.1.fast.3
 
 ==================== wire-stock.txt ====================
 goos: linux
@@ -643,3 +643,106 @@ BenchmarkRead/Stream         	       2	 475307632 ns/op	 141.19 MB/s	71823080 B/
 PASS
 ok  	github.com/containerd/containerd/v2/core/content/proxy	13.812s
 
+==================== realworld-cncf-stock-v1.36.12.txt ====================
+goos: linux
+goarch: arm64
+pkg: google.golang.org/protobuf/benchmarks/realworld
+BenchmarkCNCFMarshal/OTelTraces/protobuf         	    1843	    272883 ns/op	  34.56 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelTraces/protobuf         	    1820	    277151 ns/op	  34.03 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelTraces/protobuf         	    1634	    274853 ns/op	  34.32 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelMetrics/protobuf        	    3722	    141043 ns/op	  47.57 MB/s	    6784 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelMetrics/protobuf        	    3412	    142189 ns/op	  47.19 MB/s	    6784 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelMetrics/protobuf        	    3705	    139992 ns/op	  47.93 MB/s	    6784 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelLogs/protobuf           	    2474	    197455 ns/op	  36.40 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelLogs/protobuf           	    2450	    197402 ns/op	  36.41 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelLogs/protobuf           	    2704	    200603 ns/op	  35.83 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdRangeResp/protobuf      	   10000	     61669 ns/op	 252.71 MB/s	   16384 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdRangeResp/protobuf      	   10000	     60085 ns/op	 259.36 MB/s	   16384 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdRangeResp/protobuf      	   10000	     60234 ns/op	 258.72 MB/s	   16384 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdTxnReq/protobuf         	   14913	     30989 ns/op	  64.54 MB/s	    2048 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdTxnReq/protobuf         	   14455	     30910 ns/op	  64.70 MB/s	    2048 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdTxnReq/protobuf         	   14655	     31167 ns/op	  64.17 MB/s	    2048 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/protobuf           	     876	    594245 ns/op	  12.61 MB/s	   15872 B/op	     481 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/protobuf           	     886	    588965 ns/op	  12.72 MB/s	   15872 B/op	     481 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/protobuf           	     933	    586475 ns/op	  12.78 MB/s	   15872 B/op	     481 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/vtprotobuf_strict  	    4922	    122707 ns/op	  61.07 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/vtprotobuf_strict  	    5241	    117479 ns/op	  63.79 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/vtprotobuf_strict  	    5002	    118656 ns/op	  63.16 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/PromMetricFamily/protobuf   	    3694	    150659 ns/op	  59.23 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/PromMetricFamily/protobuf   	    3454	    145416 ns/op	  61.36 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/PromMetricFamily/protobuf   	    3564	    143887 ns/op	  62.01 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFUnmarshal/OTelTraces/protobuf       	     861	    666271 ns/op	  14.16 MB/s	   63728 B/op	    1545 allocs/op
+BenchmarkCNCFUnmarshal/OTelTraces/protobuf       	    1023	    647610 ns/op	  14.56 MB/s	   63728 B/op	    1545 allocs/op
+BenchmarkCNCFUnmarshal/OTelTraces/protobuf       	    1018	    644579 ns/op	  14.63 MB/s	   63728 B/op	    1545 allocs/op
+BenchmarkCNCFUnmarshal/OTelMetrics/protobuf      	    1872	    346069 ns/op	  19.39 MB/s	   33536 B/op	     827 allocs/op
+BenchmarkCNCFUnmarshal/OTelMetrics/protobuf      	    1893	    350243 ns/op	  19.16 MB/s	   33536 B/op	     827 allocs/op
+BenchmarkCNCFUnmarshal/OTelMetrics/protobuf      	    1782	    344704 ns/op	  19.47 MB/s	   33536 B/op	     827 allocs/op
+BenchmarkCNCFUnmarshal/OTelLogs/protobuf         	    1387	    476907 ns/op	  15.07 MB/s	   45112 B/op	    1138 allocs/op
+BenchmarkCNCFUnmarshal/OTelLogs/protobuf         	    1305	    471479 ns/op	  15.24 MB/s	   45112 B/op	    1138 allocs/op
+BenchmarkCNCFUnmarshal/OTelLogs/protobuf         	    1286	    474818 ns/op	  15.14 MB/s	   45112 B/op	    1138 allocs/op
+BenchmarkCNCFUnmarshal/EtcdRangeResp/protobuf    	    7081	    125054 ns/op	 124.62 MB/s	   23720 B/op	     201 allocs/op
+BenchmarkCNCFUnmarshal/EtcdRangeResp/protobuf    	    7406	    120383 ns/op	 129.45 MB/s	   23720 B/op	     201 allocs/op
+BenchmarkCNCFUnmarshal/EtcdRangeResp/protobuf    	    7342	    110849 ns/op	 140.59 MB/s	   23720 B/op	     201 allocs/op
+BenchmarkCNCFUnmarshal/EtcdTxnReq/protobuf       	   10000	     65375 ns/op	  30.59 MB/s	    7776 B/op	     131 allocs/op
+BenchmarkCNCFUnmarshal/EtcdTxnReq/protobuf       	    9390	     62686 ns/op	  31.90 MB/s	    7776 B/op	     131 allocs/op
+BenchmarkCNCFUnmarshal/EtcdTxnReq/protobuf       	   10000	     65578 ns/op	  30.50 MB/s	    7776 B/op	     131 allocs/op
+BenchmarkCNCFUnmarshal/EnvoyCLA/protobuf         	     667	    929574 ns/op	   8.06 MB/s	   80440 B/op	    2017 allocs/op
+BenchmarkCNCFUnmarshal/EnvoyCLA/protobuf         	     631	    910388 ns/op	   8.23 MB/s	   80440 B/op	    2017 allocs/op
+BenchmarkCNCFUnmarshal/EnvoyCLA/protobuf         	     668	    924544 ns/op	   8.11 MB/s	   80440 B/op	    2017 allocs/op
+BenchmarkCNCFUnmarshal/PromMetricFamily/protobuf 	    1254	    558224 ns/op	  15.98 MB/s	   75576 B/op	    2156 allocs/op
+BenchmarkCNCFUnmarshal/PromMetricFamily/protobuf 	    1206	    576119 ns/op	  15.49 MB/s	   75576 B/op	    2156 allocs/op
+BenchmarkCNCFUnmarshal/PromMetricFamily/protobuf 	    1257	    560041 ns/op	  15.93 MB/s	   75576 B/op	    2156 allocs/op
+PASS
+ok  	google.golang.org/protobuf/benchmarks/realworld	33.863s
+
+==================== realworld-cncf-fast-v3.txt ====================
+goos: linux
+goarch: arm64
+pkg: google.golang.org/protobuf/benchmarks/realworld
+BenchmarkCNCFMarshal/OTelTraces/protobuf         	    6970	     77715 ns/op	 121.37 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelTraces/protobuf         	    8143	     74041 ns/op	 127.39 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelTraces/protobuf         	    7840	     73415 ns/op	 128.48 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelMetrics/protobuf        	   10000	     42164 ns/op	 159.14 MB/s	    6784 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelMetrics/protobuf        	   10000	     41104 ns/op	 163.24 MB/s	    6784 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelMetrics/protobuf        	   10000	     41115 ns/op	 163.20 MB/s	    6784 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelLogs/protobuf           	   10000	     56379 ns/op	 127.48 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelLogs/protobuf           	   10000	     55498 ns/op	 129.50 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/OTelLogs/protobuf           	   10000	     54816 ns/op	 131.11 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdRangeResp/protobuf      	   10000	     52153 ns/op	 298.81 MB/s	   16384 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdRangeResp/protobuf      	   10000	     49346 ns/op	 315.81 MB/s	   16384 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdRangeResp/protobuf      	   10000	     51372 ns/op	 303.36 MB/s	   16384 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EtcdTxnReq/protobuf         	   42448	     12796 ns/op	 156.30 MB/s	    2730 B/op	       0 allocs/op
+BenchmarkCNCFMarshal/EtcdTxnReq/protobuf         	   40371	     12358 ns/op	 161.84 MB/s	    2730 B/op	       0 allocs/op
+BenchmarkCNCFMarshal/EtcdTxnReq/protobuf         	   40728	     12319 ns/op	 162.35 MB/s	    2730 B/op	       0 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/protobuf           	    7156	     80513 ns/op	  93.08 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/protobuf           	    6153	     80355 ns/op	  93.26 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/protobuf           	    5841	     81105 ns/op	  92.40 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/vtprotobuf_strict  	    4897	    121101 ns/op	  61.88 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/vtprotobuf_strict  	    5055	    121692 ns/op	  61.58 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/EnvoyCLA/vtprotobuf_strict  	    5016	    116705 ns/op	  64.21 MB/s	    8192 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/PromMetricFamily/protobuf   	    5760	     82214 ns/op	 108.53 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/PromMetricFamily/protobuf   	    7134	     83136 ns/op	 107.33 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFMarshal/PromMetricFamily/protobuf   	    7491	     81048 ns/op	 110.10 MB/s	    9472 B/op	       1 allocs/op
+BenchmarkCNCFUnmarshal/OTelTraces/protobuf       	    2491	    334472 ns/op	  28.20 MB/s	   72352 B/op	      72 allocs/op
+BenchmarkCNCFUnmarshal/OTelTraces/protobuf       	    2554	    324603 ns/op	  29.06 MB/s	   72352 B/op	      72 allocs/op
+BenchmarkCNCFUnmarshal/OTelTraces/protobuf       	    2469	    331329 ns/op	  28.47 MB/s	   72352 B/op	      72 allocs/op
+BenchmarkCNCFUnmarshal/OTelMetrics/protobuf      	    4518	    198517 ns/op	  33.80 MB/s	   47264 B/op	      57 allocs/op
+BenchmarkCNCFUnmarshal/OTelMetrics/protobuf      	    4592	    195677 ns/op	  34.29 MB/s	   47264 B/op	      57 allocs/op
+BenchmarkCNCFUnmarshal/OTelMetrics/protobuf      	    4620	    195291 ns/op	  34.36 MB/s	   47264 B/op	      57 allocs/op
+BenchmarkCNCFUnmarshal/OTelLogs/protobuf         	    3043	    248011 ns/op	  28.98 MB/s	   53280 B/op	      66 allocs/op
+BenchmarkCNCFUnmarshal/OTelLogs/protobuf         	    3240	    246430 ns/op	  29.16 MB/s	   53280 B/op	      66 allocs/op
+BenchmarkCNCFUnmarshal/OTelLogs/protobuf         	    3327	    249523 ns/op	  28.80 MB/s	   53280 B/op	      66 allocs/op
+BenchmarkCNCFUnmarshal/EtcdRangeResp/protobuf    	   10000	     87547 ns/op	 178.01 MB/s	   25440 B/op	       8 allocs/op
+BenchmarkCNCFUnmarshal/EtcdRangeResp/protobuf    	   10000	     88379 ns/op	 176.33 MB/s	   25440 B/op	       8 allocs/op
+BenchmarkCNCFUnmarshal/EtcdRangeResp/protobuf    	   10000	     99667 ns/op	 156.36 MB/s	   25440 B/op	       8 allocs/op
+BenchmarkCNCFUnmarshal/EtcdTxnReq/protobuf       	   10000	     47204 ns/op	  42.37 MB/s	   12704 B/op	      14 allocs/op
+BenchmarkCNCFUnmarshal/EtcdTxnReq/protobuf       	   10000	     46049 ns/op	  43.43 MB/s	   12704 B/op	      14 allocs/op
+BenchmarkCNCFUnmarshal/EtcdTxnReq/protobuf       	   10000	     46947 ns/op	  42.60 MB/s	   12704 B/op	      14 allocs/op
+BenchmarkCNCFUnmarshal/EnvoyCLA/protobuf         	    2229	    368885 ns/op	  20.32 MB/s	   84640 B/op	      50 allocs/op
+BenchmarkCNCFUnmarshal/EnvoyCLA/protobuf         	    2193	    365935 ns/op	  20.48 MB/s	   84640 B/op	      50 allocs/op
+BenchmarkCNCFUnmarshal/EnvoyCLA/protobuf         	    2088	    360952 ns/op	  20.76 MB/s	   84640 B/op	      50 allocs/op
+BenchmarkCNCFUnmarshal/PromMetricFamily/protobuf 	    2780	    324682 ns/op	  27.48 MB/s	   73632 B/op	     101 allocs/op
+BenchmarkCNCFUnmarshal/PromMetricFamily/protobuf 	    2296	    322990 ns/op	  27.63 MB/s	   73632 B/op	     101 allocs/op
+BenchmarkCNCFUnmarshal/PromMetricFamily/protobuf 	    2600	    324235 ns/op	  27.52 MB/s	   73632 B/op	     101 allocs/op
+PASS
+ok  	google.golang.org/protobuf/benchmarks/realworld	35.189s

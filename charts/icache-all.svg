@@ -59,15 +59,15 @@
 <circle cx="334.0" cy="456.2" r="2.7" fill="#c026d3"/>
 <circle cx="384.0" cy="444.2" r="2.7" fill="#c026d3"/>
 <circle cx="434.0" cy="430.6" r="2.7" fill="#c026d3"/>
-<polyline fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="84.0,442.5 134.0,442.0 184.0,439.9 234.0,439.6 284.0,439.0 334.0,437.7 384.0,428.3 434.0,397.2"/>
-<circle cx="84.0" cy="442.5" r="2.7" fill="#0d9488"/>
-<circle cx="134.0" cy="442.0" r="2.7" fill="#0d9488"/>
-<circle cx="184.0" cy="439.9" r="2.7" fill="#0d9488"/>
-<circle cx="234.0" cy="439.6" r="2.7" fill="#0d9488"/>
-<circle cx="284.0" cy="439.0" r="2.7" fill="#0d9488"/>
-<circle cx="334.0" cy="437.7" r="2.7" fill="#0d9488"/>
-<circle cx="384.0" cy="428.3" r="2.7" fill="#0d9488"/>
-<circle cx="434.0" cy="397.2" r="2.7" fill="#0d9488"/>
+<polyline fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="84.0,450.5 134.0,450.8 184.0,452.2 234.0,440.0 284.0,446.7 334.0,444.0 384.0,436.2 434.0,418.0"/>
+<circle cx="84.0" cy="450.5" r="2.7" fill="#0d9488"/>
+<circle cx="134.0" cy="450.8" r="2.7" fill="#0d9488"/>
+<circle cx="184.0" cy="452.2" r="2.7" fill="#0d9488"/>
+<circle cx="234.0" cy="440.0" r="2.7" fill="#0d9488"/>
+<circle cx="284.0" cy="446.7" r="2.7" fill="#0d9488"/>
+<circle cx="334.0" cy="444.0" r="2.7" fill="#0d9488"/>
+<circle cx="384.0" cy="436.2" r="2.7" fill="#0d9488"/>
+<circle cx="434.0" cy="418.0" r="2.7" fill="#0d9488"/>
 <polyline fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="84.0,440.4 134.0,439.7 184.0,438.9 234.0,437.0 284.0,435.9 334.0,429.2 384.0,417.3 434.0,391.6"/>
 <circle cx="84.0" cy="440.4" r="2.7" fill="#7c3aed"/>
 <circle cx="134.0" cy="439.7" r="2.7" fill="#7c3aed"/>
@@ -77,14 +77,14 @@
 <circle cx="334.0" cy="429.2" r="2.7" fill="#7c3aed"/>
 <circle cx="384.0" cy="417.3" r="2.7" fill="#7c3aed"/>
 <circle cx="434.0" cy="391.6" r="2.7" fill="#7c3aed"/>
-<polyline fill="none" stroke="#dc2626" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" points="84.0,442.0 134.0,438.6 184.0,429.7 234.0,422.4 284.0,411.4 334.0,379.1 384.0,304.7 434.0,273.9"/>
-<circle cx="84.0" cy="442.0" r="2.7" fill="#dc2626"/>
-<circle cx="134.0" cy="438.6" r="2.7" fill="#dc2626"/>
-<circle cx="184.0" cy="429.7" r="2.7" fill="#dc2626"/>
-<circle cx="234.0" cy="422.4" r="2.7" fill="#dc2626"/>
-<circle cx="284.0" cy="411.4" r="2.7" fill="#dc2626"/>
-<circle cx="334.0" cy="379.1" r="2.7" fill="#dc2626"/>
-<circle cx="384.0" cy="304.7" r="2.7" fill="#dc2626"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" points="84.0,440.0 134.0,436.4 184.0,429.3 234.0,421.7 284.0,408.4 334.0,379.2 384.0,303.4 434.0,273.9"/>
+<circle cx="84.0" cy="440.0" r="2.7" fill="#dc2626"/>
+<circle cx="134.0" cy="436.4" r="2.7" fill="#dc2626"/>
+<circle cx="184.0" cy="429.3" r="2.7" fill="#dc2626"/>
+<circle cx="234.0" cy="421.7" r="2.7" fill="#dc2626"/>
+<circle cx="284.0" cy="408.4" r="2.7" fill="#dc2626"/>
+<circle cx="334.0" cy="379.2" r="2.7" fill="#dc2626"/>
+<circle cx="384.0" cy="303.4" r="2.7" fill="#dc2626"/>
 <circle cx="434.0" cy="273.9" r="2.7" fill="#dc2626"/>
 <polyline fill="none" stroke="#ea580c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" points="84.0,268.5 134.0,287.0 184.0,277.8 234.0,291.5 284.0,293.4 334.0,275.7 384.0,249.9 434.0,223.1"/>
 <line x1="436.0" y1="175.0" x2="444.0" y2="175.0" stroke="#94a3b8" stroke-width="1.0"/>
@@ -98,17 +98,17 @@
 <line x1="436.0" y1="253.8" x2="444.0" y2="253.8" stroke="#0891b2" stroke-width="1.0"/>
 <text x="447.0" y="257.0" text-anchor="start" font-size="9" fill="#0891b2" font-weight="normal">sonic 7.35 µs</text>
 <line x1="436.0" y1="273.9" x2="444.0" y2="273.9" stroke="#dc2626" stroke-width="1.0"/>
-<text x="447.0" y="277.1" text-anchor="start" font-size="9" fill="#dc2626" font-weight="bold">vtproto 6.74 µs (4.1×)</text>
+<text x="447.0" y="277.1" text-anchor="start" font-size="9" fill="#dc2626" font-weight="bold">vtproto 6.74 µs (4.0×)</text>
 <line x1="436.0" y1="297.4" x2="444.0" y2="297.4" stroke="#0284c7" stroke-width="1.0"/>
 <text x="447.0" y="300.6" text-anchor="start" font-size="9" fill="#0284c7" font-weight="normal">segmentio 6.03 µs</text>
 <line x1="436.0" y1="312.4" x2="444.0" y2="312.4" stroke="#2563eb" stroke-width="1.0"/>
 <text x="447.0" y="315.6" text-anchor="start" font-size="9" fill="#2563eb" font-weight="bold">goccy 5.57 µs</text>
 <line x1="436.0" y1="391.6" x2="444.0" y2="391.6" stroke="#7c3aed" stroke-width="1.0"/>
 <text x="447.0" y="394.8" text-anchor="start" font-size="9" fill="#7c3aed" font-weight="bold">hyperpb-rw 3.17 µs</text>
-<line x1="436.0" y1="397.2" x2="444.0" y2="406.6" stroke="#0d9488" stroke-width="1.0"/>
-<text x="447.0" y="409.8" text-anchor="start" font-size="9" fill="#0d9488" font-weight="bold">pb-fast 3.00 µs</text>
-<line x1="436.0" y1="430.6" x2="444.0" y2="430.6" stroke="#c026d3" stroke-width="1.0"/>
-<text x="447.0" y="433.8" text-anchor="start" font-size="9" fill="#c026d3" font-weight="bold">rw-append 1.99 µs</text>
+<line x1="436.0" y1="418.0" x2="444.0" y2="418.0" stroke="#0d9488" stroke-width="1.0"/>
+<text x="447.0" y="421.2" text-anchor="start" font-size="9" fill="#0d9488" font-weight="bold">pb-fast 2.37 µs</text>
+<line x1="436.0" y1="430.6" x2="444.0" y2="433.0" stroke="#c026d3" stroke-width="1.0"/>
+<text x="447.0" y="436.2" text-anchor="start" font-size="9" fill="#c026d3" font-weight="bold">rw-append 1.99 µs</text>
 <rect x="618.0" y="92.0" width="574.0" height="442.0" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0" rx="8.0"/>
 <text x="634.0" y="114.0" text-anchor="start" font-size="12" fill="#111827" font-weight="bold">2. Unmarshal (N = 1 → 512 Types)</text>
 <text x="1176.0" y="114.0" text-anchor="end" font-size="10" fill="#dc2626" font-weight="bold">vtproto 2.3× &amp; goccy 2.1× cliffs!</text>
@@ -159,15 +159,15 @@
 <circle cx="924.0" cy="472.3" r="2.7" fill="#c026d3"/>
 <circle cx="974.0" cy="471.3" r="2.7" fill="#c026d3"/>
 <circle cx="1024.0" cy="465.9" r="2.7" fill="#c026d3"/>
-<polyline fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="674.0,428.3 724.0,429.3 774.0,428.4 824.0,426.5 874.0,421.7 924.0,411.9 974.0,396.6 1024.0,396.2"/>
-<circle cx="674.0" cy="428.3" r="2.7" fill="#0d9488"/>
-<circle cx="724.0" cy="429.3" r="2.7" fill="#0d9488"/>
-<circle cx="774.0" cy="428.4" r="2.7" fill="#0d9488"/>
-<circle cx="824.0" cy="426.5" r="2.7" fill="#0d9488"/>
-<circle cx="874.0" cy="421.7" r="2.7" fill="#0d9488"/>
-<circle cx="924.0" cy="411.9" r="2.7" fill="#0d9488"/>
-<circle cx="974.0" cy="396.6" r="2.7" fill="#0d9488"/>
-<circle cx="1024.0" cy="396.2" r="2.7" fill="#0d9488"/>
+<polyline fill="none" stroke="#0d9488" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="674.0,431.2 724.0,433.0 774.0,432.5 824.0,430.8 874.0,430.0 924.0,431.9 974.0,424.4 1024.0,412.7"/>
+<circle cx="674.0" cy="431.2" r="2.7" fill="#0d9488"/>
+<circle cx="724.0" cy="433.0" r="2.7" fill="#0d9488"/>
+<circle cx="774.0" cy="432.5" r="2.7" fill="#0d9488"/>
+<circle cx="824.0" cy="430.8" r="2.7" fill="#0d9488"/>
+<circle cx="874.0" cy="430.0" r="2.7" fill="#0d9488"/>
+<circle cx="924.0" cy="431.9" r="2.7" fill="#0d9488"/>
+<circle cx="974.0" cy="424.4" r="2.7" fill="#0d9488"/>
+<circle cx="1024.0" cy="412.7" r="2.7" fill="#0d9488"/>
 <polyline fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="674.0,387.0 724.0,389.6 774.0,390.8 824.0,391.6 874.0,385.6 924.0,389.5 974.0,376.3 1024.0,371.0"/>
 <circle cx="674.0" cy="387.0" r="2.7" fill="#7c3aed"/>
 <circle cx="724.0" cy="389.6" r="2.7" fill="#7c3aed"/>
@@ -177,15 +177,15 @@
 <circle cx="924.0" cy="389.5" r="2.7" fill="#7c3aed"/>
 <circle cx="974.0" cy="376.3" r="2.7" fill="#7c3aed"/>
 <circle cx="1024.0" cy="371.0" r="2.7" fill="#7c3aed"/>
-<polyline fill="none" stroke="#dc2626" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" points="674.0,425.3 724.0,418.7 774.0,413.2 824.0,406.7 874.0,397.5 924.0,384.5 974.0,346.5 1024.0,333.0"/>
-<circle cx="674.0" cy="425.3" r="2.7" fill="#dc2626"/>
-<circle cx="724.0" cy="418.7" r="2.7" fill="#dc2626"/>
-<circle cx="774.0" cy="413.2" r="2.7" fill="#dc2626"/>
-<circle cx="824.0" cy="406.7" r="2.7" fill="#dc2626"/>
-<circle cx="874.0" cy="397.5" r="2.7" fill="#dc2626"/>
-<circle cx="924.0" cy="384.5" r="2.7" fill="#dc2626"/>
-<circle cx="974.0" cy="346.5" r="2.7" fill="#dc2626"/>
-<circle cx="1024.0" cy="333.0" r="2.7" fill="#dc2626"/>
+<polyline fill="none" stroke="#dc2626" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round" points="674.0,419.1 724.0,420.5 774.0,417.7 824.0,410.7 874.0,400.7 924.0,389.6 974.0,347.9 1024.0,336.6"/>
+<circle cx="674.0" cy="419.1" r="2.7" fill="#dc2626"/>
+<circle cx="724.0" cy="420.5" r="2.7" fill="#dc2626"/>
+<circle cx="774.0" cy="417.7" r="2.7" fill="#dc2626"/>
+<circle cx="824.0" cy="410.7" r="2.7" fill="#dc2626"/>
+<circle cx="874.0" cy="400.7" r="2.7" fill="#dc2626"/>
+<circle cx="924.0" cy="389.6" r="2.7" fill="#dc2626"/>
+<circle cx="974.0" cy="347.9" r="2.7" fill="#dc2626"/>
+<circle cx="1024.0" cy="336.6" r="2.7" fill="#dc2626"/>
 <polyline fill="none" stroke="#ea580c" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" points="674.0,352.7 724.0,344.1 774.0,343.2 824.0,336.5 874.0,325.7 924.0,307.0 974.0,285.3 1024.0,275.3"/>
 <line x1="1026.0" y1="166.6" x2="1034.0" y2="166.6" stroke="#0284c7" stroke-width="1.0"/>
 <text x="1037.0" y="169.8" text-anchor="start" font-size="9" fill="#0284c7" font-weight="normal">segmentio 20.9 µs</text>
@@ -199,14 +199,14 @@
 <text x="1037.0" y="304.3" text-anchor="start" font-size="9" fill="#2563eb" font-weight="bold">goccy 12.4 µs (2.1×)</text>
 <line x1="1026.0" y1="307.9" x2="1034.0" y2="316.1" stroke="#d97706" stroke-width="1.0"/>
 <text x="1037.0" y="319.3" text-anchor="start" font-size="9" fill="#d97706" font-weight="normal">easyjson 12.0 µs</text>
-<line x1="1026.0" y1="333.0" x2="1034.0" y2="333.0" stroke="#dc2626" stroke-width="1.0"/>
-<text x="1037.0" y="336.2" text-anchor="start" font-size="9" fill="#dc2626" font-weight="bold">vtproto 10.4 µs (2.3×)</text>
-<line x1="1026.0" y1="337.5" x2="1034.0" y2="348.0" stroke="#0891b2" stroke-width="1.0"/>
-<text x="1037.0" y="351.2" text-anchor="start" font-size="9" fill="#0891b2" font-weight="bold">sonic 10.1 µs</text>
+<line x1="1026.0" y1="336.6" x2="1034.0" y2="336.6" stroke="#dc2626" stroke-width="1.0"/>
+<text x="1037.0" y="339.8" text-anchor="start" font-size="9" fill="#dc2626" font-weight="bold">vtproto 10.1 µs (2.1×)</text>
+<line x1="1026.0" y1="337.5" x2="1034.0" y2="351.6" stroke="#0891b2" stroke-width="1.0"/>
+<text x="1037.0" y="354.8" text-anchor="start" font-size="9" fill="#0891b2" font-weight="bold">sonic 10.1 µs</text>
 <line x1="1026.0" y1="371.0" x2="1034.0" y2="371.0" stroke="#7c3aed" stroke-width="1.0"/>
 <text x="1037.0" y="374.2" text-anchor="start" font-size="9" fill="#7c3aed" font-weight="bold">hyperpb 7.95 µs</text>
-<line x1="1026.0" y1="396.2" x2="1034.0" y2="396.2" stroke="#0d9488" stroke-width="1.0"/>
-<text x="1037.0" y="399.4" text-anchor="start" font-size="9" fill="#0d9488" font-weight="bold">pb-fast 6.34 µs</text>
+<line x1="1026.0" y1="412.7" x2="1034.0" y2="412.7" stroke="#0d9488" stroke-width="1.0"/>
+<text x="1037.0" y="415.9" text-anchor="start" font-size="9" fill="#0d9488" font-weight="bold">pb-fast 5.30 µs</text>
 <line x1="1026.0" y1="465.9" x2="1034.0" y2="465.9" stroke="#c026d3" stroke-width="1.0"/>
 <text x="1037.0" y="469.1" text-anchor="start" font-size="9" fill="#c026d3" font-weight="bold">hp-arena 1.92 µs</text>
 <rect x="28.0" y="548.0" width="1164.0" height="180.0" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.0" rx="8.0"/>
@@ -214,14 +214,14 @@
 <line x1="44.0" y1="580.0" x2="1176.0" y2="580.0" stroke="#e2e8f0" stroke-width="1.0"/>
 <text x="44.0" y="597.0" text-anchor="start" font-size="10" fill="#0f172a" font-weight="bold">Marshal Slowdown (512 vs 1 type)</text>
 <text x="151.0" y="616.0" text-anchor="end" font-size="9" fill="#475569" font-weight="bold">vtproto (codegen)</text>
-<rect x="158.0" y="606.0" width="142.0" height="12.5" fill="#dc2626" rx="2.5"/>
-<text x="306.0" y="616.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">4.11× (6.74 µs)</text>
+<rect x="158.0" y="606.0" width="136.9" height="12.5" fill="#dc2626" rx="2.5"/>
+<text x="300.9" y="616.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">3.96× (6.74 µs)</text>
 <text x="151.0" y="635.0" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">rw-append (VM)</text>
 <rect x="158.0" y="625.0" width="65.3" height="12.5" fill="#c026d3" rx="2.5"/>
 <text x="229.3" y="635.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.89× (1.99 µs)</text>
 <text x="151.0" y="654.0" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">pb-fast (VM)</text>
-<rect x="158.0" y="644.0" width="63.8" height="12.5" fill="#0d9488" rx="2.5"/>
-<text x="227.8" y="654.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.85× (3.00 µs)</text>
+<rect x="158.0" y="644.0" width="59.2" height="12.5" fill="#0d9488" rx="2.5"/>
+<text x="223.2" y="654.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.71× (2.37 µs)</text>
 <text x="151.0" y="673.0" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">goccy (JSON)</text>
 <rect x="158.0" y="663.0" width="63.3" height="12.5" fill="#2563eb" rx="2.5"/>
 <text x="227.3" y="673.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.83× (5.57 µs)</text>
@@ -233,8 +233,8 @@
 <text x="204.5" y="711.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.17× (7.35 µs)</text>
 <text x="410.0" y="597.0" text-anchor="start" font-size="10" fill="#0f172a" font-weight="bold">Unmarshal Slowdown (512 vs 1 type)</text>
 <text x="517.0" y="616.0" text-anchor="end" font-size="9" fill="#475569" font-weight="bold">vtproto (codegen)</text>
-<rect x="524.0" y="606.0" width="134.7" height="12.5" fill="#dc2626" rx="2.5"/>
-<text x="664.7" y="616.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">2.30× (10.4 µs)</text>
+<rect x="524.0" y="606.0" width="121.2" height="12.5" fill="#dc2626" rx="2.5"/>
+<text x="651.2" y="616.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">2.07× (10.1 µs)</text>
 <text x="517.0" y="635.0" text-anchor="end" font-size="9" fill="#475569" font-weight="bold">goccy (JSON)</text>
 <rect x="524.0" y="625.0" width="125.0" height="12.5" fill="#2563eb" rx="2.5"/>
 <text x="655.0" y="635.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="bold">2.14× (12.4 µs)</text>
@@ -242,8 +242,8 @@
 <rect x="524.0" y="644.0" width="94.6" height="12.5" fill="#d97706" rx="2.5"/>
 <text x="624.6" y="654.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.62× (12.0 µs)</text>
 <text x="517.0" y="673.0" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">pb-fast (VM)</text>
-<rect x="524.0" y="663.0" width="86.2" height="12.5" fill="#0d9488" rx="2.5"/>
-<text x="616.2" y="673.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.47× (6.34 µs)</text>
+<rect x="524.0" y="663.0" width="75.1" height="12.5" fill="#0d9488" rx="2.5"/>
+<text x="605.1" y="673.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.29× (5.30 µs)</text>
 <text x="517.0" y="692.0" text-anchor="end" font-size="9" fill="#475569" font-weight="normal">hp-arena (VM)</text>
 <rect x="524.0" y="682.0" width="79.7" height="12.5" fill="#c026d3" rx="2.5"/>
 <text x="609.7" y="692.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.36× (1.92 µs)</text>
@@ -252,13 +252,13 @@
 <text x="597.1" y="711.0" text-anchor="start" font-size="9" fill="#1e293b" font-weight="normal">1.15× (7.95 µs)</text>
 <rect x="782.0" y="590.0" width="394.0" height="126.0" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.0" rx="6.0"/>
 <text x="796.0" y="609.0" text-anchor="start" font-size="11" fill="#1e3a8a" font-weight="bold">Headline Crossovers at N = 512 Types</text>
-<text x="796.0" y="628.0" text-anchor="start" font-size="9" fill="#b91c1c" font-weight="bold">• Marshal: vtprotobuf (6.74 µs) falls 4.1× — overtaken by</text>
+<text x="796.0" y="628.0" text-anchor="start" font-size="9" fill="#b91c1c" font-weight="bold">• Marshal: vtprotobuf (6.74 µs) falls 4.0× — overtaken by</text>
 <text x="796.0" y="642.5" text-anchor="start" font-size="9" fill="#b91c1c" font-weight="bold">  BOTH goccy (5.57 µs) &amp; segmentio (6.03 µs) JSON!</text>
 <text x="796.0" y="657.0" text-anchor="start" font-size="9" fill="#0f766e" font-weight="normal">• Marshal: O(1) VMs dominate — rw-append 1.99 µs (3.4×),</text>
-<text x="796.0" y="671.5" text-anchor="start" font-size="9" fill="#0f766e" font-weight="normal">  pb-fast 3.00 µs (2.3×), hyperpb-rw 3.17 µs (2.1×).</text>
+<text x="796.0" y="671.5" text-anchor="start" font-size="9" fill="#0f766e" font-weight="normal">  pb-fast 2.37 µs (2.8×, beats hyperpb-rw 3.17 µs!).</text>
 <text x="796.0" y="686.0" text-anchor="start" font-size="9" fill="#1e3a8a" font-weight="normal">• Unmarshal: sonic JSON (10.08 µs) overtakes vtproto</text>
-<text x="796.0" y="700.5" text-anchor="start" font-size="9" fill="#1e3a8a" font-weight="normal">  (10.36 µs) AND goccy (12.39 µs, 2.1× bytecode cliff)!</text>
-<text x="796.0" y="715.0" text-anchor="start" font-size="9" fill="#7e22ce" font-weight="bold">• Unmarshal: hp-arena (1.92 µs, 0 allocs) is 5.4× vs vtproto.</text>
-<text x="28.0" y="758.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">512 distinct types (icache/, -cpu=1); vtprotobuf ~5.1 MiB .text, easyjson ~2.6 MB src, pb-fast 44 KiB VM. Raw: results/icache-all.txt.</text>
+<text x="796.0" y="700.5" text-anchor="start" font-size="9" fill="#1e3a8a" font-weight="normal">  (10.14 µs) AND goccy (12.39 µs, 2.1× bytecode cliff)!</text>
+<text x="796.0" y="715.0" text-anchor="start" font-size="9" fill="#7e22ce" font-weight="bold">• Unmarshal: pb-fast 5.30 µs (3 allocs); hp-arena 1.92 µs.</text>
+<text x="28.0" y="758.0" text-anchor="start" font-size="10" fill="#9ca3af" font-weight="normal">512 distinct types (icache/, -cpu=1); vtprotobuf ~5.1 MiB .text, easyjson ~2.6 MB src, pb-fast 44.4 KiB VM. Raw: results/icache-all.txt.</text>
 <text x="1192.0" y="758.0" text-anchor="end" font-size="10" fill="#9ca3af" font-weight="normal">Raspberry Pi 4 Model B Rev 1.4 · go1.27.4  linux/arm64, 4 CPUs</text>
 </svg>

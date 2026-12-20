@@ -485,7 +485,7 @@ func chartSpeedup(sc []*scenario, machine, path string) error {
 		l := fmt.Sprintf("%g×", x)
 		s.text(x0+25, sy+26, l, "middle", 9.5, "#6b7280", false)
 	}
-	footer(s, W, float64(H), "tillknuesting/protobuf-go (drop-in VM): 4.5×–15× · tillknuesting/hyperpb-go (reused Shared, 0 allocs): 8.4×–33×.", machine)
+	footer(s, W, float64(H), "tillknuesting/protobuf-go (drop-in VM): 4.3×–19.2× · tillknuesting/hyperpb-go (reused Shared, 0 allocs): 8.4×–33×.", machine)
 	return s.done(path)
 }
 
@@ -499,7 +499,7 @@ func chartMemory(sc []*scenario, machine, path string) error {
 	H := int(84 + float64(len(sc))*panelH + 34)
 	s := newSVG(W, H, "Marshal allocations per call")
 	header(s, W, "Memory — heap allocations per marshal call (log scale, lower is better)",
-		"goccy, vtprotobuf, and protobuf-fast hold 2 allocs/op at every size; stock reflection protobuf allocates per nested message/map")
+		"goccy, vtprotobuf, and protobuf-fast hold 1–2 allocs/op at every size; stock reflection protobuf allocates per nested message/map")
 	y := 74.0
 	for _, scen := range sc {
 		var vals []float64
@@ -541,7 +541,7 @@ func chartMemory(sc []*scenario, machine, path string) error {
 		}
 		y += panelH
 	}
-	footer(s, W, float64(H), "Marshal only. goccy, vtprotobuf, and protobuf-fast hold 2 allocs/op everywhere; vtprotobuf reusebuf = 0 allocs.", machine)
+	footer(s, W, float64(H), "Marshal only. goccy, vtprotobuf, and protobuf-fast hold 1–2 allocs/op everywhere; vtprotobuf reusebuf = 0 allocs.", machine)
 	return s.done(path)
 }
 
@@ -734,7 +734,7 @@ func chartUnmarshalAllocs(sc []*scenario, machine, path string) error {
 	H := int(84 + float64(len(sc))*panelH + 34)
 	s := newSVG(W, H, "Unmarshal heap allocations per call")
 	header(s, W, "Memory — heap allocations per unmarshal call (log scale, lower is better)",
-		"protobuf-fast coalesces strings (4–1,087 allocs on standard structs); hyperpb packs fields+maps into custom arenas (5–16, or 0 reused)")
+		"protobuf-fast SwissTable + stack slabs (2–89 allocs on standard structs); hyperpb custom arenas (5–16, or 0 reused)")
 	y := 74.0
 	for _, scen := range sc {
 		var vals []float64
@@ -776,7 +776,7 @@ func chartUnmarshalAllocs(sc []*scenario, machine, path string) error {
 		}
 		y += panelH
 	}
-	footer(s, W, float64(H), "LargeBatch Unmarshal allocs: protobuf 11,873 -> vtproto 5,873 -> protobuf-fast 1,087 -> hyperpb 16 / arena 0.", machine)
+	footer(s, W, float64(H), "LargeBatch Unmarshal allocs: protobuf 11,873 -> vtproto 5,873 -> protobuf-fast 89 -> hyperpb 16 / arena 0.", machine)
 	return s.done(path)
 }
 
@@ -878,7 +878,7 @@ func chartProtobufFast(sc []*scenario, machine, path string) error {
 	H := int(94 + float64(len(sc))*panelH + 36)
 	s := newSVG(W, H, "Official protobuf vs vtprotobuf codegen vs protobuf-fast zero-codegen fork")
 	header(s, W, "Can a zero-codegen table-driven runtime beat codegen? (Round-trip, lower is better)",
-		"tillknuesting/protobuf-go (32-byte opcode VM + backward marshal + SWAR UTF-8) vs official v1.36.12 and vtprotobuf codegen")
+		"tillknuesting/protobuf-go (8B noscan opcode VM + SwissTable slabs + backward marshal) vs official v1.36.12 and vtprotobuf")
 	lx := 28.0
 	for _, v := range variants {
 		s.rect(lx, 68, 12, 12, v.color, 2)
@@ -1380,19 +1380,19 @@ func chartICacheAll(machine, path string, ic map[string]benchVal) error {
 		t, col string
 		bold   bool
 	}{
-		{"• Marshal: vtprotobuf (6.74 µs) falls 4.1× — overtaken by", "#b91c1c", true},
+		{"• Marshal: vtprotobuf (6.74 µs) falls 4.0× — overtaken by", "#b91c1c", true},
 		{"  BOTH goccy (5.57 µs) & segmentio (6.03 µs) JSON!", "#b91c1c", true},
 		{"• Marshal: O(1) VMs dominate — rw-append 1.99 µs (3.4×),", "#0f766e", false},
-		{"  pb-fast 3.00 µs (2.3×), hyperpb-rw 3.17 µs (2.1×).", "#0f766e", false},
+		{"  pb-fast 2.37 µs (2.8×, beats hyperpb-rw 3.17 µs!).", "#0f766e", false},
 		{"• Unmarshal: sonic JSON (10.08 µs) overtakes vtproto", "#1e3a8a", false},
-		{"  (10.36 µs) AND goccy (12.39 µs, 2.1× bytecode cliff)!", "#1e3a8a", false},
-		{"• Unmarshal: hp-arena (1.92 µs, 0 allocs) is 5.4× vs vtproto.", "#7e22ce", true},
+		{"  (10.14 µs) AND goccy (12.39 µs, 2.1× bytecode cliff)!", "#1e3a8a", false},
+		{"• Unmarshal: pb-fast 5.30 µs (3 allocs); hp-arena 1.92 µs.", "#7e22ce", true},
 	}
 	for i, n := range notes {
 		s.text(cX+14, bY+80+float64(i)*14.5, n.t, "start", 9.3, n.col, n.bold)
 	}
 
-	footer(s, W, float64(H), "512 distinct types (icache/, -cpu=1); vtprotobuf ~5.1 MiB .text, easyjson ~2.6 MB src, pb-fast 44 KiB VM. Raw: results/icache-all.txt.", machine)
+	footer(s, W, float64(H), "512 distinct types (icache/, -cpu=1); vtprotobuf ~5.1 MiB .text, easyjson ~2.6 MB src, pb-fast 44.4 KiB VM. Raw: results/icache-all.txt.", machine)
 	return s.done(path)
 }
 
@@ -1444,6 +1444,9 @@ func main() {
 		{"hyperpb-rw.svg", func(sc []*scenario, m, p string) error { return chartHyperPBRW(sc, m, p, hyperRWData) }},
 		{"icache-all.svg", func(_ []*scenario, m, p string) error { return chartICacheAll(m, p, icacheData) }},
 		{"protobuf-fast.svg", chartProtobufFast},
+		{"protobuf-showdown.svg", func(sc []*scenario, m, p string) error { return chartProtobufShowdown(sc, m, p, icacheData) }},
+		{"cncf-real-world.svg", chartCNCFRealWorld},
+		{"cncf-debug-story.svg", chartCNCFDebugStory},
 		{"arena.svg", func(sc []*scenario, m, p string) error { return chartArena(sc, m, p, arenaData) }},
 	}
 	for _, j := range jobs {
